@@ -1,4 +1,6 @@
-﻿#nullable enable
+﻿
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -13,11 +15,20 @@ namespace QuanLiCuaHangHoa.GUI
 {
     partial class HomePage
     {
-      
+        // =========================================================
+        // CẤU HÌNH GIAO DIỆN
+        // =========================================================
+
         private const int HeaderHeight = 52;
         private const int KpiRowHeight = 118;
         private const int Gap = 16;
-        private const string FlowerFile = "kpi_flower.png";    
+
+        private const string FlowerFile = "kpi_flower.png";
+
+        // =========================================================
+        // BẢNG MÀU LUXURY FLORAL
+        // =========================================================
+
         private static class Look
         {
             public static readonly Color Card = Color.FromArgb(247, 243, 232);
@@ -26,21 +37,31 @@ namespace QuanLiCuaHangHoa.GUI
             public static readonly Color Muted = Color.FromArgb(120, 112, 98);
             public static readonly Color GridDash = Color.FromArgb(214, 206, 190);
             public static readonly Color BaseLine = Color.FromArgb(185, 176, 158);
+
             public static readonly Color RevenueDark = Color.FromArgb(204, 152, 44);
             public static readonly Color RevenueLight = Color.FromArgb(232, 195, 110);
             public static readonly Color RevenueLegend = Color.FromArgb(201, 150, 44);
+
             public static readonly Color ProfitDark = Color.FromArgb(244, 234, 152);
             public static readonly Color ProfitLight = Color.FromArgb(250, 245, 198);
             public static readonly Color ProfitBorder = Color.FromArgb(215, 202, 122);
             public static readonly Color ProfitLegend = Color.FromArgb(236, 224, 130);
+
             public static readonly Color RankBg = Color.FromArgb(247, 232, 128);
             public static readonly Color ImageBg = Color.FromArgb(232, 225, 210);
+
             public static readonly Color TooltipBg = Color.FromArgb(245, 58, 48, 36);
             public static readonly Color TooltipBorder = Color.FromArgb(215, 175, 85);
             public static readonly Color TooltipGold = Color.FromArgb(250, 224, 140);
-            public static readonly Color UpBg = Color.FromArgb(182, 235, 178), UpFg = Color.FromArgb(34, 92, 42);
-            public static readonly Color DownBg = Color.FromArgb(246, 182, 170), DownFg = Color.FromArgb(150, 40, 30);
-            public static readonly Color FlatBg = Color.FromArgb(226, 222, 212), FlatFg = Color.FromArgb(90, 82, 70);
+
+            public static readonly Color UpBg = Color.FromArgb(182, 235, 178);
+            public static readonly Color UpFg = Color.FromArgb(34, 92, 42);
+
+            public static readonly Color DownBg = Color.FromArgb(246, 182, 170);
+            public static readonly Color DownFg = Color.FromArgb(150, 40, 30);
+
+            public static readonly Color FlatBg = Color.FromArgb(226, 222, 212);
+            public static readonly Color FlatFg = Color.FromArgb(90, 82, 70);
 
             public static readonly Font Tab = new("Segoe UI", 9.5F, FontStyle.Bold);
             public static readonly Font KpiTitle = new("Segoe UI", 10.5F, FontStyle.Bold);
@@ -53,111 +74,256 @@ namespace QuanLiCuaHangHoa.GUI
             public static readonly Font BarValue = new("Segoe UI", 7.8F, FontStyle.Bold);
             public static readonly Font Row = new("Segoe UI", 10F, FontStyle.Bold);
         }
+
+        // =========================================================
+        // CÁC CONTROL DÙNG CHUNG
+        // =========================================================
+
         private readonly Dictionary<StatPeriod, Button> _periodButtons = new();
+
         private readonly List<KpiCard> _kpiCards = new();
+
         private AvatarBox _avatar = null!;
         private StatsChart _chart = null!;
         private TopProductsCard _topProducts = null!;
+
         private Image? _flowerImage;
         private ToolTip? _toolTip;
+
+        // =========================================================
+        // DỰNG GIAO DIỆN CHÍNH
+        // =========================================================
+
         private void BuildUi()
         {
             SuspendLayout();
+
+            Dock = DockStyle.Fill;
             BackColor = AppTheme.MainContentBg;
-            Padding = new Padding(Dp(24), Dp(16), Dp(24), Dp(18));
+
+            Padding = new Padding(
+                Dp(24),
+                Dp(16),
+                Dp(24),
+                Dp(18));
+
             DoubleBuffered = true;
 
             _flowerImage = AppTheme.LoadImageFromFile(FlowerFile);
-            var root = Grid("100%", $"{HeaderHeight},{KpiRowHeight},100%");
+
+            var root = Grid(
+                "100%",
+                $"{HeaderHeight},{KpiRowHeight},100%");
+
+            root.Padding = Padding.Empty;
+            root.Margin = Padding.Empty;
+
             root.Controls.Add(BuildHeader(), 0, 0);
             root.Controls.Add(BuildKpiRow(), 0, 1);
             root.Controls.Add(BuildBottomRow(), 0, 2);
+
             Controls.Add(root);
+
             ResumeLayout(true);
         }
 
+        // =========================================================
+        // HEADER
+        // =========================================================
+
         private Control BuildHeader()
         {
-            var header = Grid("100%,100,100,100,60", "100%");
-            int col = 1;
-            foreach (var (period, text) in new[] { (StatPeriod.Day, "Hôm nay"), (StatPeriod.Week, "Tuần này"), (StatPeriod.Month, "Tháng này") })
+            var header = Grid(
+                "100%,100,100,100,60",
+                "100%");
+
+            int column = 1;
+
+            var periods = new[]
             {
-                var b = new Button
+                (StatPeriod.Day, "Hôm nay"),
+                (StatPeriod.Week, "Tuần này"),
+                (StatPeriod.Month, "Tháng này")
+            };
+
+            foreach (var (period, text) in periods)
+            {
+                var button = new Button
                 {
                     Text = text,
                     Dock = DockStyle.Fill,
-                    Margin = new Padding(0, Dp(9), Dp(10), Dp(9)),
+
+                    Margin = new Padding(
+                        0,
+                        Dp(9),
+                        Dp(10),
+                        Dp(9)),
+
                     FlatStyle = FlatStyle.Flat,
                     Font = Look.Tab,
                     Cursor = Cursors.Hand,
+
                     UseMnemonic = false,
                     UseVisualStyleBackColor = false,
                     TabStop = false
                 };
-                b.FlatAppearance.BorderSize = 0;
-                Round(b, 999);                                   
-                _periodButtons[period] = b;
-                header.Controls.Add(b, col++, 0);
+
+                button.FlatAppearance.BorderSize = 0;
+
+                Round(button, 999);
+
+                _periodButtons[period] = button;
+
+                header.Controls.Add(button, column++, 0);
             }
 
-            _avatar = new AvatarBox { Dock = DockStyle.Fill, Margin = new Padding(Dp(8), Dp(2), 0, Dp(2)), Cursor = Cursors.Hand };
+            _avatar = new AvatarBox
+            {
+                Dock = DockStyle.Fill,
+
+                Margin = new Padding(
+                    Dp(8),
+                    Dp(2),
+                    0,
+                    Dp(2)),
+
+                Cursor = Cursors.Hand
+            };
+
             _toolTip = new ToolTip();
-            _toolTip.SetToolTip(_avatar, "Xem Hồ sơ & Cài đặt");
+
+            _toolTip.SetToolTip(
+                _avatar,
+                "Xem Hồ sơ & Cài đặt");
+
             header.Controls.Add(_avatar, 4, 0);
 
             HighlightPeriod(StatPeriod.Day);
+
             return header;
         }
 
+        // =========================================================
+        // KPI - 4 THẺ THỐNG KÊ
+        // =========================================================
+
         private Control BuildKpiRow()
         {
-            string[] titles = { "Doanh thu", "Lợi nhuận", "Đơn hàng", "Khách hàng mới" };
-            var row = Grid("25%,25%,25%,25%", "100%");
+            string[] titles =
+            {
+                "Doanh thu",
+                "Lợi nhuận",
+                "Đơn hàng",
+                "Khách hàng mới"
+            };
+
+            var row = Grid(
+                "25%,25%,25%,25%",
+                "100%");
+
             for (int i = 0; i < titles.Length; i++)
             {
-                var card = new KpiCard(titles[i], _flowerImage)
+                var card = new KpiCard(
+                    titles[i],
+                    _flowerImage)
                 {
                     Dock = DockStyle.Fill,
-                    Margin = new Padding(0, 0, i < titles.Length - 1 ? Dp(Gap) : 0, Dp(8))
+
+                    Margin = new Padding(
+                        0,
+                        0,
+                        i < titles.Length - 1 ? Dp(Gap) : 0,
+                        Dp(8))
                 };
+
                 _kpiCards.Add(card);
+
                 row.Controls.Add(card, i, 0);
             }
+
             return row;
         }
+
+        // =========================================================
+        // BIỂU ĐỒ VÀ SẢN PHẨM BÁN CHẠY
+        // =========================================================
 
         private Control BuildBottomRow()
         {
-            var row = Grid("70%,30%", "100%");
-            _chart = new StatsChart { Dock = DockStyle.Fill, Margin = new Padding(0, 0, Dp(Gap), 0) };
-            _topProducts = new TopProductsCard { Dock = DockStyle.Fill, Margin = Padding.Empty };
+            var row = Grid(
+                "70%,30%",
+                "100%");
+
+            _chart = new StatsChart
+            {
+                Dock = DockStyle.Fill,
+
+                Margin = new Padding(
+                    0,
+                    0,
+                    Dp(Gap),
+                    0)
+            };
+
+            _topProducts = new TopProductsCard
+            {
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty
+            };
+
             row.Controls.Add(_chart, 0, 0);
             row.Controls.Add(_topProducts, 1, 0);
+
             return row;
         }
 
-      
+        // =========================================================
+        // HIGHLIGHT TAB THỜI GIAN
+        // =========================================================
+
         private void HighlightPeriod(StatPeriod active)
         {
-            foreach (var (period, b) in _periodButtons)
+            foreach (var item in _periodButtons)
             {
-                bool on = period == active;
-                b.BackColor = on ? AppTheme.MenuActiveBg : AppTheme.MenuInactiveBg;
-                b.ForeColor = on ? AppTheme.TextDark : Color.White;
-                b.FlatAppearance.MouseOverBackColor = on ? AppTheme.MenuActiveBg : AppTheme.MenuHoverBg;
+                bool selected = item.Key == active;
+
+                Button button = item.Value;
+
+                button.BackColor = selected
+                    ? AppTheme.MenuActiveBg
+                    : AppTheme.MenuInactiveBg;
+
+                button.ForeColor = selected
+                    ? AppTheme.TextDark
+                    : Color.White;
+
+                button.FlatAppearance.MouseOverBackColor =
+                    selected
+                        ? AppTheme.MenuActiveBg
+                        : AppTheme.MenuHoverBg;
             }
         }
 
-        /// <summary>CHỐNG NHẤP NHÁY
+        // =========================================================
+        // CHỐNG NHẤP NHÁY
+        // =========================================================
+
         protected override CreateParams CreateParams
         {
             get
             {
                 var cp = base.CreateParams;
-                cp.ExStyle |= 0x02000000;      // WS_EX_COMPOSITED
+
+                cp.ExStyle |= 0x02000000;
+
                 return cp;
             }
         }
+
+        // =========================================================
+        // GIẢI PHÓNG TÀI NGUYÊN
+        // =========================================================
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -165,463 +331,1232 @@ namespace QuanLiCuaHangHoa.GUI
                 _flowerImage?.Dispose();
                 _toolTip?.Dispose();
             }
+
             base.Dispose(disposing);
         }
 
-        // ----- Hàm dựng nhỏ -----
+        // =========================================================
+        // HÀM HỖ TRỢ
+        // =========================================================
 
-        private int Dp(int value) => LogicalToDeviceUnits(value);   
+        private int Dp(int value)
+        {
+            return LogicalToDeviceUnits(value);
+        }
 
-      
         private TableLayoutPanel Grid(string cols, string rows)
         {
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = cols.Split(',').Length, RowCount = rows.Split(',').Length };
-            foreach (var c in cols.Split(','))
-                table.ColumnStyles.Add(c.EndsWith('%') ? new ColumnStyle(SizeType.Percent, float.Parse(c.TrimEnd('%'), CultureInfo.InvariantCulture))
-                                                       : new ColumnStyle(SizeType.Absolute, Dp(int.Parse(c))));
-            foreach (var r in rows.Split(','))
-                table.RowStyles.Add(r.EndsWith('%') ? new RowStyle(SizeType.Percent, float.Parse(r.TrimEnd('%'), CultureInfo.InvariantCulture))
-                                                    : new RowStyle(SizeType.Absolute, Dp(int.Parse(r))));
+            var table = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty,
+
+                ColumnCount = cols.Split(',').Length,
+                RowCount = rows.Split(',').Length,
+
+                BackColor = Color.Transparent
+            };
+
+            foreach (string column in cols.Split(','))
+            {
+                table.ColumnStyles.Add(
+                    column.EndsWith("%")
+                        ? new ColumnStyle(
+                            SizeType.Percent,
+                            float.Parse(
+                                column.TrimEnd('%'),
+                                CultureInfo.InvariantCulture))
+                        : new ColumnStyle(
+                            SizeType.Absolute,
+                            Dp(int.Parse(column))));
+            }
+
+            foreach (string row in rows.Split(','))
+            {
+                table.RowStyles.Add(
+                    row.EndsWith("%")
+                        ? new RowStyle(
+                            SizeType.Percent,
+                            float.Parse(
+                                row.TrimEnd('%'),
+                                CultureInfo.InvariantCulture))
+                        : new RowStyle(
+                            SizeType.Absolute,
+                            Dp(int.Parse(row))));
+            }
+
             return table;
         }
 
-        
-        private static void Round(Control c, int radius)
+        private static void Round(Control control, int radius)
         {
-            c.SizeChanged += (_, _) => AppTheme.ApplyRoundedRegion(c, radius);
-            AppTheme.ApplyRoundedRegion(c, radius);
+            void Apply()
+            {
+                if (control.Width > 0 && control.Height > 0)
+                    AppTheme.ApplyRoundedRegion(control, radius);
+            }
+
+            control.SizeChanged += (_, _) => Apply();
+
+            Apply();
         }
 
-        private static Label MakeLabel(string text, Font font, Color color, ContentAlignment align) => new()
+        private static Label MakeLabel(
+            string text,
+            Font font,
+            Color color,
+            ContentAlignment alignment)
         {
-            Text = text,
-            Font = font,
-            ForeColor = color,
-            TextAlign = align,
-            Dock = DockStyle.Fill,
-            AutoSize = false,
-            UseMnemonic = false,
-            BackColor = Color.Transparent
-        };
+            return new Label
+            {
+                Text = text,
+                Font = font,
+                ForeColor = color,
+                TextAlign = alignment,
+
+                Dock = DockStyle.Fill,
+                AutoSize = false,
+
+                UseMnemonic = false,
+                BackColor = Color.Transparent
+            };
+        }
+
+        // =========================================================
+        // CARD PANEL - KHUNG BO GÓC
+        // =========================================================
 
         private class CardPanel : Panel
         {
-            public int Radius { get; init; } = 14;
+            private int _radius = 14;
+
+            public int Radius
+            {
+                get => _radius;
+
+                set
+                {
+                    _radius = Math.Max(0, value);
+
+                    if (Width > 0 && Height > 0)
+                        AppTheme.ApplyRoundedRegion(this, _radius);
+
+                    Invalidate();
+                }
+            }
 
             public CardPanel()
             {
                 DoubleBuffered = true;
                 ResizeRedraw = true;
+
                 BackColor = Look.Card;
-                Padding = new Padding(1);                     
+                Padding = new Padding(1);
+
+                SetStyle(
+                    ControlStyles.AllPaintingInWmPaint |
+                    ControlStyles.OptimizedDoubleBuffer |
+                    ControlStyles.ResizeRedraw,
+                    true);
             }
 
             protected override void OnSizeChanged(EventArgs e)
             {
                 base.OnSizeChanged(e);
-                if (Width > 0 && Height > 0) AppTheme.ApplyRoundedRegion(this, Radius);
+
+                if (Width > 0 && Height > 0)
+                    AppTheme.ApplyRoundedRegion(this, Radius);
             }
 
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
-                if (Width < 4 || Height < 4) return;
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                if (Width < 4 || Height < 4)
+                    return;
+
+                e.Graphics.SmoothingMode =
+                    SmoothingMode.AntiAlias;
+
                 using var pen = new Pen(Look.Border, 1.2F);
-                using var path = AppTheme.CreateRoundPath(new Rectangle(0, 0, Width - 1, Height - 1), Radius);
+
+                using var path = AppTheme.CreateRoundPath(
+                    new Rectangle(0, 0, Width - 1, Height - 1),
+                    Radius);
+
                 e.Graphics.DrawPath(pen, path);
             }
         }
 
+        // =========================================================
+        // KPI CARD
+        // =========================================================
+
         private sealed class KpiCard : CardPanel
         {
-            private readonly Label _title, _value, _badge;
+            private readonly Label _title;
+            private readonly Label _value;
+            private readonly Label _badge;
+
             private readonly Image? _flower;
 
             public KpiCard(string title, Image? flower)
             {
                 _flower = flower;
-                var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.Transparent, Margin = Padding.Empty };
-                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-                table.RowStyles.Add(new RowStyle(SizeType.Percent, 34));
-                table.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
-                table.RowStyles.Add(new RowStyle(SizeType.Percent, 28));
 
-                _title = MakeLabel(title, Look.KpiTitle, AppTheme.TextDark, ContentAlignment.BottomCenter);
-                _value = MakeLabel("0", Look.KpiValue, AppTheme.TextDark, ContentAlignment.MiddleCenter);
+                var table = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+
+                    ColumnCount = 1,
+                    RowCount = 3,
+
+                    BackColor = Color.Transparent,
+                    Margin = Padding.Empty
+                };
+
+                table.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+
+                table.RowStyles.Add(
+                    new RowStyle(SizeType.Percent, 34));
+
+                table.RowStyles.Add(
+                    new RowStyle(SizeType.Percent, 38));
+
+                table.RowStyles.Add(
+                    new RowStyle(SizeType.Percent, 28));
+
+                _title = MakeLabel(
+                    title,
+                    Look.KpiTitle,
+                    AppTheme.TextDark,
+                    ContentAlignment.BottomCenter);
+
+                _value = MakeLabel(
+                    "0",
+                    Look.KpiValue,
+                    AppTheme.TextDark,
+                    ContentAlignment.MiddleCenter);
+
                 _badge = new Label
                 {
                     Anchor = AnchorStyles.None,
+
                     AutoSize = false,
-                    Size = new Size(LogicalToDeviceUnits(48), LogicalToDeviceUnits(20)),
+
+                    Size = new Size(
+                        LogicalToDeviceUnits(48),
+                        LogicalToDeviceUnits(20)),
+
                     TextAlign = ContentAlignment.MiddleCenter,
+
                     Font = Look.Badge,
                     UseMnemonic = false
                 };
+
                 Round(_badge, 999);
+
                 table.Controls.Add(_title, 0, 0);
                 table.Controls.Add(_value, 0, 1);
                 table.Controls.Add(_badge, 0, 2);
+
                 Controls.Add(table);
-                Show(new KpiItem(title, "0", "0%", Trend.Flat));
+
+                UpdateData(
+                    new KpiItem(
+                        title,
+                        "0",
+                        "0%",
+                        Trend.Flat));
             }
 
-            public void Show(KpiItem item)
+            public void UpdateData(KpiItem item)
             {
                 _title.Text = item.Title;
                 _value.Text = item.ValueText;
                 _badge.Text = item.BadgeText;
-                (_badge.BackColor, _badge.ForeColor) = item.Trend switch
-                {
-                    Trend.Up => (Look.UpBg, Look.UpFg),
-                    Trend.Down => (Look.DownBg, Look.DownFg),
-                    _ => (Look.FlatBg, Look.FlatFg)
-                };
+
+                (_badge.BackColor, _badge.ForeColor) =
+                    item.Trend switch
+                    {
+                        Trend.Up =>
+                            (Look.UpBg, Look.UpFg),
+
+                        Trend.Down =>
+                            (Look.DownBg, Look.DownFg),
+
+                        _ =>
+                            (Look.FlatBg, Look.FlatFg)
+                    };
             }
 
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
-                var g = e.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                float s = DeviceDpi / 96f;
+
+                Graphics g = e.Graphics;
+
+                g.SmoothingMode =
+                    SmoothingMode.AntiAlias;
+
+                float scale = DeviceDpi / 96f;
+
                 if (_flower != null)
                 {
-                    g.DrawImage(_flower, new RectangleF(-2 * s, -2 * s, 54 * s, 48 * s));
+                    g.DrawImage(
+                        _flower,
+                        new RectangleF(
+                            -2 * scale,
+                            -2 * scale,
+                            54 * scale,
+                            48 * scale));
+
                     return;
                 }
-                // Chưa có file hoa: tự vẽ cành hoa đào đơn giản
-                using var branch = new Pen(Color.FromArgb(150, 175, 138, 120), 1.6F * s) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-                g.DrawBezier(branch, new PointF(2 * s, 34 * s), new PointF(12 * s, 20 * s), new PointF(24 * s, 12 * s), new PointF(44 * s, 6 * s));
-                g.DrawLine(branch, 16 * s, 18 * s, 24 * s, 26 * s);
-                foreach (var (x, y, r) in new[] { (13f, 14f, 6.5f), (27f, 9f, 5.5f), (9f, 27f, 5f), (24f, 24f, 4.5f), (39f, 7f, 4f) })
-                    DrawBlossom(g, x * s, y * s, r * s);
+
+                using var branch = new Pen(
+                    Color.FromArgb(150, 175, 138, 120),
+                    1.6F * scale)
+                {
+                    StartCap = LineCap.Round,
+                    EndCap = LineCap.Round
+                };
+
+                g.DrawBezier(
+                    branch,
+                    new PointF(2 * scale, 34 * scale),
+                    new PointF(12 * scale, 20 * scale),
+                    new PointF(24 * scale, 12 * scale),
+                    new PointF(44 * scale, 6 * scale));
+
+                g.DrawLine(
+                    branch,
+                    16 * scale,
+                    18 * scale,
+                    24 * scale,
+                    26 * scale);
+
+                foreach (var (x, y, r) in new[]
+                {
+                    (13f, 14f, 6.5f),
+                    (27f, 9f, 5.5f),
+                    (9f, 27f, 5f),
+                    (24f, 24f, 4.5f),
+                    (39f, 7f, 4f)
+                })
+                {
+                    DrawBlossom(
+                        g,
+                        x * scale,
+                        y * scale,
+                        r * scale);
+                }
             }
 
-            private static void DrawBlossom(Graphics g, float cx, float cy, float r)
+            private static void DrawBlossom(
+                Graphics g,
+                float cx,
+                float cy,
+                float radius)
             {
-                using var petal = new SolidBrush(Color.FromArgb(195, 242, 198, 204));
-                using var center = new SolidBrush(Color.FromArgb(210, 224, 155, 165));
+                using var petal = new SolidBrush(
+                    Color.FromArgb(195, 242, 198, 204));
+
+                using var center = new SolidBrush(
+                    Color.FromArgb(210, 224, 155, 165));
+
                 for (int i = 0; i < 5; i++)
                 {
-                    double a = i * 2 * Math.PI / 5;
-                    g.FillEllipse(petal, cx + (float)Math.Cos(a) * r * 0.55f - r * 0.45f, cy + (float)Math.Sin(a) * r * 0.55f - r * 0.45f, r * 0.9f, r * 0.9f);
+                    double angle =
+                        i * 2 * Math.PI / 5;
+
+                    g.FillEllipse(
+                        petal,
+                        cx + (float)Math.Cos(angle) * radius * 0.55f
+                            - radius * 0.45f,
+                        cy + (float)Math.Sin(angle) * radius * 0.55f
+                            - radius * 0.45f,
+                        radius * 0.9f,
+                        radius * 0.9f);
                 }
-                g.FillEllipse(center, cx - r * 0.25f, cy - r * 0.25f, r * 0.5f, r * 0.5f);
+
+                g.FillEllipse(
+                    center,
+                    cx - radius * 0.25f,
+                    cy - radius * 0.25f,
+                    radius * 0.5f,
+                    radius * 0.5f);
             }
         }
 
-       
+        // =========================================================
+        // BIỂU ĐỒ DOANH THU - LỢI NHUẬN
+        // =========================================================
+
         private sealed class StatsChart : CardPanel
         {
-            private static readonly CultureInfo Vi = new("vi-VN");
-            private const TextFormatFlags Flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
-            private IReadOnlyList<ChartBarPoint> _points = Array.Empty<ChartBarPoint>();
+            private static readonly CultureInfo Vi =
+                new("vi-VN");
+
+            private const TextFormatFlags Flags =
+                TextFormatFlags.NoPadding |
+                TextFormatFlags.NoPrefix;
+
+            private IReadOnlyList<ChartBarPoint> _points =
+                Array.Empty<ChartBarPoint>();
+
             private int _hover = -1;
 
-            public StatsChart() { Radius = 16; }
-
-            public void SetData(IReadOnlyList<ChartBarPoint> points)
+            public StatsChart()
             {
-                _points = points;
+                Radius = 16;
+            }
+
+            public void SetData(
+                IReadOnlyList<ChartBarPoint> points)
+            {
+                _points = points ?? Array.Empty<ChartBarPoint>();
+
                 _hover = -1;
+
                 Invalidate();
             }
 
-            private float S(float v) => v * DeviceDpi / 96f;
-            private RectangleF PlotRect() => RectangleF.FromLTRB(S(56), S(62), Width - S(52), Height - S(42));
+            private float S(float value)
+            {
+                return value * DeviceDpi / 96f;
+            }
+
+            private RectangleF PlotRect()
+            {
+                return RectangleF.FromLTRB(
+                    S(56),
+                    S(62),
+                    Width - S(52),
+                    Height - S(42));
+            }
 
             protected override void OnMouseMove(MouseEventArgs e)
             {
                 base.OnMouseMove(e);
+
                 var plot = PlotRect();
-                int idx = _points.Count > 0 && plot.Contains(e.Location)
-                    ? Math.Clamp((int)((e.X - plot.Left) / (plot.Width / _points.Count)), 0, _points.Count - 1)
-                    : -1;
-                if (idx == _hover) return;
-                _hover = idx;
+
+                int index =
+                    _points.Count > 0 && plot.Contains(e.Location)
+                        ? Math.Clamp(
+                            (int)((e.X - plot.Left) /
+                            (plot.Width / _points.Count)),
+                            0,
+                            _points.Count - 1)
+                        : -1;
+
+                if (index == _hover)
+                    return;
+
+                _hover = index;
+
                 Invalidate();
             }
 
             protected override void OnMouseLeave(EventArgs e)
             {
                 base.OnMouseLeave(e);
-                if (_hover == -1) return;
+
+                if (_hover == -1)
+                    return;
+
                 _hover = -1;
+
                 Invalidate();
             }
 
-          
             private static (double Step, double Max) NiceAxis(double peak)
             {
-                if (peak <= 0) return (1, 5);
-                double raw = peak / 5, mag = Math.Pow(10, Math.Floor(Math.Log10(raw)));
-                double step = new[] { 1.0, 2.0, 2.5, 5.0, 10.0 }.First(m => m * mag >= raw) * mag;
+                if (peak <= 0)
+                    return (1, 5);
+
+                double raw = peak / 5;
+
+                double magnitude =
+                    Math.Pow(10, Math.Floor(Math.Log10(raw)));
+
+                double step =
+                    new[] { 1.0, 2.0, 2.5, 5.0, 10.0 }
+                    .First(value => value * magnitude >= raw)
+                    * magnitude;
+
                 return (step, step * 5);
             }
 
-            private static string Short(double v) =>
-                v >= 1e6 ? (v / 1e6).ToString("0.##", Vi) + "tr" : v >= 1e3 ? (v / 1e3).ToString("0.##", Vi) + "k" : v.ToString("0", Vi);
+            private static string Short(double value)
+            {
+                if (value >= 1e6)
+                    return (value / 1e6).ToString("0.##", Vi) + "tr";
+
+                if (value >= 1e3)
+                    return (value / 1e3).ToString("0.##", Vi) + "k";
+
+                return value.ToString("0", Vi);
+            }
 
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
-                var g = e.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
+
+                Graphics g = e.Graphics;
+
+                g.SmoothingMode =
+                    SmoothingMode.AntiAlias;
+
                 DrawHeader(g);
 
                 var plot = PlotRect();
-                if (plot.Width < 80 || plot.Height < 60) return;
-                if (!_points.Any(p => p.Revenue > 0 || p.Profit > 0))              
+
+                if (plot.Width < 80 || plot.Height < 60)
+                    return;
+
+                if (!_points.Any(
+                    p => p.Revenue > 0 || p.Profit > 0))
                 {
-                    TextRenderer.DrawText(g, "Chưa có dữ liệu trong kỳ này", Look.Axis, Rectangle.Round(plot), Look.Muted,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | Flags);
+                    TextRenderer.DrawText(
+                        g,
+                        "Chưa có dữ liệu trong kỳ này",
+                        Look.Axis,
+                        Rectangle.Round(plot),
+                        Look.Muted,
+                        TextFormatFlags.HorizontalCenter |
+                        TextFormatFlags.VerticalCenter |
+                        Flags);
+
                     return;
                 }
 
-                var (stepA, maxA) = NiceAxis(_points.Max(p => p.Revenue) * 1.08);
-                var (stepB, maxB) = NiceAxis(_points.Max(p => p.Profit) * 1.08);
+                var (stepA, maxA) =
+                    NiceAxis(_points.Max(p => p.Revenue) * 1.08);
+
+                var (stepB, maxB) =
+                    NiceAxis(_points.Max(p => p.Profit) * 1.08);
+
                 DrawGrid(g, plot, stepA, stepB);
+
                 DrawBars(g, plot, maxA, maxB);
             }
 
+            // -----------------------------------------------------
+            // TIÊU ĐỀ VÀ CHÚ THÍCH
+            // -----------------------------------------------------
+
             private void DrawHeader(Graphics g)
             {
-                TextRenderer.DrawText(g, "Thống kê", Look.Heading, new Point((int)S(20), (int)S(14)), AppTheme.TextDark, Flags);
-                int titleW = TextRenderer.MeasureText("Thống kê", Look.Heading, Size.Empty, Flags).Width;
-                using (var gold = new SolidBrush(Look.RevenueLegend))                 
+                TextRenderer.DrawText(
+                    g,
+                    "Thống kê",
+                    Look.Heading,
+                    new Point((int)S(20), (int)S(14)),
+                    AppTheme.TextDark,
+                    Flags);
+
+                int titleWidth =
+                    TextRenderer.MeasureText(
+                        "Thống kê",
+                        Look.Heading,
+                        Size.Empty,
+                        Flags).Width;
+
+                using (var gold = new SolidBrush(
+                    Look.RevenueLegend))
                 {
-                    float x = S(20) + titleW + S(10), y = S(20);
-                    g.FillRectangle(gold, x, y + S(6), S(4), S(10));
-                    g.FillRectangle(gold, x + S(6), y, S(4), S(16));
-                    g.FillRectangle(gold, x + S(12), y + S(3), S(4), S(13));
+                    float x = S(20) + titleWidth + S(10);
+                    float y = S(20);
+
+                    g.FillRectangle(
+                        gold,
+                        x,
+                        y + S(6),
+                        S(4),
+                        S(10));
+
+                    g.FillRectangle(
+                        gold,
+                        x + S(6),
+                        y,
+                        S(4),
+                        S(16));
+
+                    g.FillRectangle(
+                        gold,
+                        x + S(12),
+                        y + S(3),
+                        S(4),
+                        S(13));
                 }
 
-                // Chú thích căn phải: [● Doanh thu]   [● Lợi nhuận]
-                float right = Width - S(20), dot = S(11), gap = S(6), y0 = S(22);
-                foreach (var (text, color) in new[] { ("Lợi nhuận", Look.ProfitLegend), ("Doanh thu", Look.RevenueLegend) })
+                float right = Width - S(20);
+                float dot = S(11);
+                float gap = S(6);
+                float y0 = S(22);
+
+                foreach (var (text, color) in new[]
                 {
-                    int w = TextRenderer.MeasureText(text, Look.Legend, Size.Empty, Flags).Width;
-                    TextRenderer.DrawText(g, text, Look.Legend, new Point((int)(right - w), (int)y0), AppTheme.TextDark, Flags);
+                    ("Lợi nhuận", Look.ProfitLegend),
+                    ("Doanh thu", Look.RevenueLegend)
+                })
+                {
+                    int width =
+                        TextRenderer.MeasureText(
+                            text,
+                            Look.Legend,
+                            Size.Empty,
+                            Flags).Width;
+
+                    TextRenderer.DrawText(
+                        g,
+                        text,
+                        Look.Legend,
+                        new Point(
+                            (int)(right - width),
+                            (int)y0),
+                        AppTheme.TextDark,
+                        Flags);
+
                     using var brush = new SolidBrush(color);
-                    g.FillEllipse(brush, right - w - gap - dot, y0 + S(2), dot, dot);
-                    right -= w + gap + dot + S(18);
+
+                    g.FillEllipse(
+                        brush,
+                        right - width - gap - dot,
+                        y0 + S(2),
+                        dot,
+                        dot);
+
+                    right -= width + gap + dot + S(18);
                 }
             }
 
-            private void DrawGrid(Graphics g, RectangleF plot, double stepA, double stepB)
+            // -----------------------------------------------------
+            // ĐƯỜNG LƯỚI
+            // -----------------------------------------------------
+
+            private void DrawGrid(
+                Graphics g,
+                RectangleF plot,
+                double stepA,
+                double stepB)
             {
-                using var dashed = new Pen(Look.GridDash, 1F) { DashStyle = DashStyle.Dash };
-                using var baseLine = new Pen(Look.BaseLine, 1.4F);
+                using var dashed = new Pen(
+                    Look.GridDash,
+                    1F)
+                {
+                    DashStyle = DashStyle.Dash
+                };
+
+                using var baseLine = new Pen(
+                    Look.BaseLine,
+                    1.4F);
+
                 for (int k = 0; k <= 5; k++)
                 {
-                    float y = plot.Bottom - plot.Height * k / 5f;
-                    g.DrawLine(k == 0 ? baseLine : dashed, plot.Left, y, plot.Right, y);
-                    TextRenderer.DrawText(g, Short(stepA * k), Look.Axis, new Rectangle(0, (int)(y - S(9)), (int)(plot.Left - S(8)), (int)S(18)),
-                        Look.Muted, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | Flags);
-                    TextRenderer.DrawText(g, Short(stepB * k), Look.Axis, new Rectangle((int)(plot.Right + S(8)), (int)(y - S(9)), (int)S(44), (int)S(18)),
-                        Look.Muted, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | Flags);
+                    float y =
+                        plot.Bottom - plot.Height * k / 5f;
+
+                    g.DrawLine(
+                        k == 0 ? baseLine : dashed,
+                        plot.Left,
+                        y,
+                        plot.Right,
+                        y);
+
+                    TextRenderer.DrawText(
+                        g,
+                        Short(stepA * k),
+                        Look.Axis,
+                        new Rectangle(
+                            0,
+                            (int)(y - S(9)),
+                            (int)(plot.Left - S(8)),
+                            (int)S(18)),
+                        Look.Muted,
+                        TextFormatFlags.Right |
+                        TextFormatFlags.VerticalCenter |
+                        Flags);
+
+                    TextRenderer.DrawText(
+                        g,
+                        Short(stepB * k),
+                        Look.Axis,
+                        new Rectangle(
+                            (int)(plot.Right + S(8)),
+                            (int)(y - S(9)),
+                            (int)S(44),
+                            (int)S(18)),
+                        Look.Muted,
+                        TextFormatFlags.Left |
+                        TextFormatFlags.VerticalCenter |
+                        Flags);
                 }
             }
 
-            private void DrawBars(Graphics g, RectangleF plot, double maxA, double maxB)
-            {
-                int n = _points.Count;
-                float slotW = plot.Width / n;
-                float barW = Math.Clamp(slotW * 0.25f, S(10), S(24));
-                float gap = Math.Max(S(3), barW * 0.18f);
-                int peak = Enumerable.Range(0, n).OrderByDescending(i => _points[i].Revenue).First();   // nhóm cột doanh thu cao nhất
+            // -----------------------------------------------------
+            // VẼ CỘT
+            // -----------------------------------------------------
 
-                for (int i = 0; i < n; i++)
+            private void DrawBars(
+                Graphics g,
+                RectangleF plot,
+                double maxA,
+                double maxB)
+            {
+                int count = _points.Count;
+
+                if (count == 0)
+                    return;
+
+                float slotWidth = plot.Width / count;
+
+                float barWidth = Math.Clamp(
+                    slotWidth * 0.25f,
+                    S(10),
+                    S(24));
+
+                float gap = Math.Max(
+                    S(3),
+                    barWidth * 0.18f);
+
+                int peak = Enumerable.Range(0, count)
+                    .OrderByDescending(i => _points[i].Revenue)
+                    .First();
+
+                for (int i = 0; i < count; i++)
                 {
-                    var p = _points[i];
+                    var point = _points[i];
+
                     bool hover = i == _hover;
-                    float centerX = plot.Left + slotW * (i + 0.5f);
-                    float left = centerX - (barW + gap / 2f);
-                    float hA = (float)(Math.Max(p.Revenue, 0) / maxA) * plot.Height;
-                    float hB = (float)(Math.Max(p.Profit, 0) / maxB) * plot.Height;
+
+                    float centerX =
+                        plot.Left + slotWidth * (i + 0.5f);
+
+                    float left =
+                        centerX - (barWidth + gap / 2f);
+
+                    float heightA =
+                        (float)(Math.Max(point.Revenue, 0) / maxA)
+                        * plot.Height;
+
+                    float heightB =
+                        (float)(Math.Max(point.Profit, 0) / maxB)
+                        * plot.Height;
 
                     if (hover)
                     {
-                        using var bg = new SolidBrush(Color.FromArgb(35, 205, 160, 65));
-                        g.FillRectangle(bg, plot.Left + slotW * i + S(4), plot.Top, slotW - S(8), plot.Height);
-                    }
-                    if (hA > 2f) FillBar(g, new RectangleF(left, plot.Bottom - hA, barW, hA),
-                                         hover ? Color.FromArgb(224, 168, 46) : Look.RevenueDark, Look.RevenueLight, null);
-                    if (hB > 2f) FillBar(g, new RectangleF(left + barW + gap, plot.Bottom - hB, barW, hB),
-                                         hover ? Color.FromArgb(245, 232, 120) : Look.ProfitDark, Look.ProfitLight, Look.ProfitBorder);
+                        using var bg = new SolidBrush(
+                            Color.FromArgb(35, 205, 160, 65));
 
-                    if (hover || i == peak)                                              // số trên đỉnh cột cao nhất và cột đang rê chuột
-                    {
-                        string text = Short(p.Revenue);
-                        var size = TextRenderer.MeasureText(text, Look.BarValue, Size.Empty, Flags);
-                        TextRenderer.DrawText(g, text, Look.BarValue,
-                            new Point((int)(centerX - size.Width / 2f), (int)Math.Max(plot.Top - S(14), plot.Bottom - Math.Max(hA, hB) - size.Height - S(3))),
-                            AppTheme.TextDark, Flags);
+                        g.FillRectangle(
+                            bg,
+                            plot.Left + slotWidth * i + S(4),
+                            plot.Top,
+                            slotWidth - S(8),
+                            plot.Height);
                     }
-                    TextRenderer.DrawText(g, p.Label, hover ? Look.AxisBold : Look.Axis,
-                        new Rectangle((int)(plot.Left + slotW * i), (int)(plot.Bottom + S(6)), (int)slotW, (int)S(20)),
-                        AppTheme.TextDark, TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | Flags);
+
+                    if (heightA > 2f)
+                    {
+                        FillBar(
+                            g,
+                            new RectangleF(
+                                left,
+                                plot.Bottom - heightA,
+                                barWidth,
+                                heightA),
+                            hover
+                                ? Color.FromArgb(224, 168, 46)
+                                : Look.RevenueDark,
+                            Look.RevenueLight,
+                            null);
+                    }
+
+                    if (heightB > 2f)
+                    {
+                        FillBar(
+                            g,
+                            new RectangleF(
+                                left + barWidth + gap,
+                                plot.Bottom - heightB,
+                                barWidth,
+                                heightB),
+                            hover
+                                ? Color.FromArgb(245, 232, 120)
+                                : Look.ProfitDark,
+                            Look.ProfitLight,
+                            Look.ProfitBorder);
+                    }
+
+                    if (hover || i == peak)
+                    {
+                        string text = Short(point.Revenue);
+
+                        var size = TextRenderer.MeasureText(
+                            text,
+                            Look.BarValue,
+                            Size.Empty,
+                            Flags);
+
+                        TextRenderer.DrawText(
+                            g,
+                            text,
+                            Look.BarValue,
+                            new Point(
+                                (int)(centerX - size.Width / 2f),
+                                (int)Math.Max(
+                                    plot.Top - S(14),
+                                    plot.Bottom -
+                                    Math.Max(heightA, heightB) -
+                                    size.Height -
+                                    S(3))),
+                            AppTheme.TextDark,
+                            Flags);
+                    }
+
+                    TextRenderer.DrawText(
+                        g,
+                        point.Label,
+                        hover ? Look.AxisBold : Look.Axis,
+                        new Rectangle(
+                            (int)(plot.Left + slotWidth * i),
+                            (int)(plot.Bottom + S(6)),
+                            (int)slotWidth,
+                            (int)S(20)),
+                        AppTheme.TextDark,
+                        TextFormatFlags.HorizontalCenter |
+                        TextFormatFlags.Top |
+                        Flags);
                 }
-                if (_hover >= 0) DrawTooltip(g, plot, maxA, maxB, slotW);
+
+                if (_hover >= 0)
+                    DrawTooltip(g, plot, maxA, maxB, slotWidth);
             }
 
-            private static void FillBar(Graphics g, RectangleF rect, Color top, Color bottom, Color? border)
+            // -----------------------------------------------------
+            // TÔ MÀU CỘT
+            // -----------------------------------------------------
+
+            private static void FillBar(
+                Graphics g,
+                RectangleF rect,
+                Color top,
+                Color bottom,
+                Color? border)
             {
-                using var brush = new LinearGradientBrush(rect, top, bottom, LinearGradientMode.Vertical);
+                using var brush = new LinearGradientBrush(
+                    rect,
+                    top,
+                    bottom,
+                    LinearGradientMode.Vertical);
+
                 using var path = TopRounded(rect, 5f);
+
                 g.FillPath(brush, path);
-                if (border is { } c)
+
+                if (border is { } color)
                 {
-                    using var pen = new Pen(c, 1F);
+                    using var pen = new Pen(color, 1F);
+
                     g.DrawPath(pen, path);
                 }
             }
 
-            private void DrawTooltip(Graphics g, RectangleF plot, double maxA, double maxB, float slotW)
+            // -----------------------------------------------------
+            // TOOLTIP
+            // -----------------------------------------------------
+
+            private void DrawTooltip(
+                Graphics g,
+                RectangleF plot,
+                double maxA,
+                double maxB,
+                float slotWidth)
             {
-                var p = _points[_hover];
-                string[] lines = { $"Mốc: {p.Label}", $"Doanh thu: {p.Revenue.ToString("N0", Vi)} đ", $"Lợi nhuận: {p.Profit.ToString("N0", Vi)} đ" };
-                int lineH = TextRenderer.MeasureText("Ag", Look.Axis, Size.Empty, Flags).Height + (int)S(3);
-                int boxW = lines.Max(l => TextRenderer.MeasureText(l, Look.AxisBold, Size.Empty, Flags).Width) + (int)S(20);
-                int boxH = lineH * lines.Length + (int)S(12);
+                var point = _points[_hover];
 
-                float barTop = plot.Bottom - (float)(Math.Max(p.Revenue / maxA, p.Profit / maxB) * plot.Height);
-                int x = (int)Math.Clamp(plot.Left + slotW * (_hover + 0.5f) - boxW / 2f, plot.Left + S(4), plot.Right - boxW - S(4));
-                int y = (int)Math.Max(plot.Top, barTop - boxH - S(8));
-                var rect = new Rectangle(x, y, boxW, boxH);
+                string[] lines =
+                {
+                    $"Mốc: {point.Label}",
+                    $"Doanh thu: {point.Revenue.ToString("N0", Vi)} đ",
+                    $"Lợi nhuận: {point.Profit.ToString("N0", Vi)} đ"
+                };
 
-                using var bg = new SolidBrush(Look.TooltipBg);
-                using var border = new Pen(Look.TooltipBorder, 1.2F);
-                using var path = AppTheme.CreateRoundPath(rect, 8);
+                int lineHeight =
+                    TextRenderer.MeasureText(
+                        "Ag",
+                        Look.Axis,
+                        Size.Empty,
+                        Flags).Height + (int)S(3);
+
+                int boxWidth =
+                    lines.Max(line =>
+                        TextRenderer.MeasureText(
+                            line,
+                            Look.AxisBold,
+                            Size.Empty,
+                            Flags).Width)
+                    + (int)S(20);
+
+                int boxHeight =
+                    lineHeight * lines.Length + (int)S(12);
+
+                float barTop =
+                    plot.Bottom -
+                    (float)(
+                        Math.Max(
+                            point.Revenue / maxA,
+                            point.Profit / maxB)
+                        * plot.Height);
+
+                int x = (int)Math.Clamp(
+                    plot.Left +
+                    slotWidth * (_hover + 0.5f) -
+                    boxWidth / 2f,
+                    plot.Left + S(4),
+                    plot.Right - boxWidth - S(4));
+
+                int y = (int)Math.Max(
+                    plot.Top,
+                    barTop - boxHeight - S(8));
+
+                var rect = new Rectangle(
+                    x,
+                    y,
+                    boxWidth,
+                    boxHeight);
+
+                using var bg = new SolidBrush(
+                    Look.TooltipBg);
+
+                using var border = new Pen(
+                    Look.TooltipBorder,
+                    1.2F);
+
+                using var path = AppTheme.CreateRoundPath(
+                    rect,
+                    8);
+
                 g.FillPath(bg, path);
                 g.DrawPath(border, path);
+
                 for (int i = 0; i < lines.Length; i++)
-                    TextRenderer.DrawText(g, lines[i], i == 0 ? Look.AxisBold : Look.Axis, new Point(x + (int)S(10), y + (int)S(6) + i * lineH),
-                        i == 0 ? Look.TooltipGold : Color.White, Flags);
+                {
+                    TextRenderer.DrawText(
+                        g,
+                        lines[i],
+                        i == 0 ? Look.AxisBold : Look.Axis,
+                        new Point(
+                            x + (int)S(10),
+                            y + (int)S(6) + i * lineHeight),
+                        i == 0
+                            ? Look.TooltipGold
+                            : Color.White,
+                        Flags);
+                }
             }
 
-            /// <summary>Hình chữ nhật chỉ bo hai góc trên.</summary>
-            private static GraphicsPath TopRounded(RectangleF r, float radius)
+            // -----------------------------------------------------
+            // BO GÓC PHÍA TRÊN CỦA CỘT
+            // -----------------------------------------------------
+
+            private static GraphicsPath TopRounded(
+                RectangleF rect,
+                float radius)
             {
                 var path = new GraphicsPath();
-                float d = Math.Min(radius, Math.Min(r.Width / 2f, r.Height)) * 2f;
-                if (d <= 1f) { path.AddRectangle(r); return path; }
-                path.AddArc(r.X, r.Y, d, d, 180, 90);
-                path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-                path.AddLine(r.Right, r.Y + d / 2f, r.Right, r.Bottom);
-                path.AddLine(r.Right, r.Bottom, r.X, r.Bottom);
+
+                float diameter = Math.Min(
+                    radius,
+                    Math.Min(rect.Width / 2f, rect.Height))
+                    * 2f;
+
+                if (diameter <= 1f)
+                {
+                    path.AddRectangle(rect);
+                    return path;
+                }
+
+                path.AddArc(
+                    rect.X,
+                    rect.Y,
+                    diameter,
+                    diameter,
+                    180,
+                    90);
+
+                path.AddArc(
+                    rect.Right - diameter,
+                    rect.Y,
+                    diameter,
+                    diameter,
+                    270,
+                    90);
+
+                path.AddLine(
+                    rect.Right,
+                    rect.Y + diameter / 2f,
+                    rect.Right,
+                    rect.Bottom);
+
+                path.AddLine(
+                    rect.Right,
+                    rect.Bottom,
+                    rect.X,
+                    rect.Bottom);
+
                 path.CloseFigure();
+
                 return path;
             }
         }
 
-        // =====================================================================================
-        //  SẢN PHẨM BÁN CHẠY: tiêu đề + đường kẻ + các dòng [số thứ tự tròn] [ảnh] [tên]. Dòng được tạo một lần, chỉ đổi nội dung.
-        // =====================================================================================
+        // =========================================================
+        // CARD SẢN PHẨM BÁN CHẠY
+        // =========================================================
+
         private sealed class TopProductsCard : CardPanel
         {
-            private readonly TopProductRow[] _rows = new TopProductRow[DashboardService.TopCount];
+            private readonly TopProductRow[] _rows =
+                new TopProductRow[DashboardService.TopCount];
 
-            /// <summary>Phát ra mã sản phẩm của dòng được bấm.</summary>
-            public event EventHandler<int>? ProductClicked;
+            public event Action<int>? ProductClicked;
 
             public TopProductsCard()
             {
                 Radius = 16;
-                var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.Transparent, Margin = Padding.Empty };
-                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-                table.RowStyles.Add(new RowStyle(SizeType.Absolute, LogicalToDeviceUnits(52)));
-                table.RowStyles.Add(new RowStyle(SizeType.Absolute, 1));
-                table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-                table.Padding = new Padding(LogicalToDeviceUnits(14), 0, LogicalToDeviceUnits(14), LogicalToDeviceUnits(10));
 
-                var header = MakeLabel("Sản phẩm bán chạy", Look.Heading, AppTheme.TextDark, ContentAlignment.MiddleCenter);
-                var line = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = Look.Line };
-                var list = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = _rows.Length, BackColor = Color.Transparent, Margin = Padding.Empty };
-                list.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                var table = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+
+                    ColumnCount = 1,
+                    RowCount = 3,
+
+                    BackColor = Color.Transparent,
+                    Margin = Padding.Empty,
+
+                    Padding = new Padding(
+                        LogicalToDeviceUnits(14),
+                        0,
+                        LogicalToDeviceUnits(14),
+                        LogicalToDeviceUnits(10))
+                };
+
+                table.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+
+                table.RowStyles.Add(
+                    new RowStyle(
+                        SizeType.Absolute,
+                        LogicalToDeviceUnits(52)));
+
+                table.RowStyles.Add(
+                    new RowStyle(SizeType.Absolute, 1));
+
+                table.RowStyles.Add(
+                    new RowStyle(SizeType.Percent, 100));
+
+                var header = MakeLabel(
+                    "Sản phẩm bán chạy",
+                    Look.Heading,
+                    AppTheme.TextDark,
+                    ContentAlignment.MiddleCenter);
+
+                var line = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    Margin = Padding.Empty,
+                    BackColor = Look.Line
+                };
+
+                var list = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+
+                    ColumnCount = 1,
+                    RowCount = _rows.Length,
+
+                    BackColor = Color.Transparent,
+                    Margin = Padding.Empty
+                };
+
+                list.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+
                 for (int i = 0; i < _rows.Length; i++)
                 {
-                    list.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / _rows.Length));
-                    var row = new TopProductRow { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 2) };
-                    row.Click += (_, _) => { if (row.ProductId > 0) ProductClicked?.Invoke(this, row.ProductId); };
+                    list.RowStyles.Add(
+                        new RowStyle(
+                            SizeType.Percent,
+                            100f / _rows.Length));
+
+                    var row = new TopProductRow
+                    {
+                        Dock = DockStyle.Fill,
+                        Margin = new Padding(0, 2, 0, 2)
+                    };
+
+                    row.Click += (_, _) =>
+                    {
+                        if (row.ProductId > 0)
+                            ProductClicked?.Invoke(row.ProductId);
+                    };
+
                     _rows[i] = row;
+
                     list.Controls.Add(row, 0, i);
                 }
+
                 table.Controls.Add(header, 0, 0);
                 table.Controls.Add(line, 0, 1);
                 table.Controls.Add(list, 0, 2);
+
                 Controls.Add(table);
             }
 
-            public void Show(IReadOnlyList<TopProductItem> items)
+            public void UpdateData(
+                IReadOnlyList<TopProductItem> items)
             {
-                for (int i = 0; i < _rows.Length; i++) _rows[i].Show(i < items.Count ? items[i] : null);
+                for (int i = 0; i < _rows.Length; i++)
+                {
+                    TopProductItem? item =
+                        i < items.Count ? items[i] : null;
+
+                    _rows[i].UpdateData(item);
+                }
             }
         }
 
+        // =========================================================
+        // MỘT DÒNG SẢN PHẨM
+        // =========================================================
+
         private sealed class TopProductRow : TableLayoutPanel
         {
-            private readonly Label _rank, _name;
+            private readonly Label _rank;
+            private readonly Label _name;
             private readonly PictureBox _picture;
+
             public int ProductId { get; private set; }
 
             public TopProductRow()
             {
                 ColumnCount = 3;
                 RowCount = 1;
+
+                Dock = DockStyle.Fill;
+
                 BackColor = Color.Transparent;
                 Cursor = Cursors.Hand;
-                ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LogicalToDeviceUnits(40)));
-                ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LogicalToDeviceUnits(70)));
-                ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+                ColumnStyles.Add(
+                    new ColumnStyle(
+                        SizeType.Absolute,
+                        LogicalToDeviceUnits(40)));
+
+                ColumnStyles.Add(
+                    new ColumnStyle(
+                        SizeType.Absolute,
+                        LogicalToDeviceUnits(70)));
+
+                ColumnStyles.Add(
+                    new ColumnStyle(
+                        SizeType.Percent,
+                        100));
 
                 _rank = new Label
                 {
                     Anchor = AnchorStyles.None,
+
                     AutoSize = false,
-                    Size = new Size(LogicalToDeviceUnits(24), LogicalToDeviceUnits(24)),
+
+                    Size = new Size(
+                        LogicalToDeviceUnits(24),
+                        LogicalToDeviceUnits(24)),
+
                     BackColor = Look.RankBg,
                     ForeColor = AppTheme.TextDark,
+
                     Font = Look.Tab,
                     TextAlign = ContentAlignment.MiddleCenter,
+
                     UseMnemonic = false
                 };
+
                 Round(_rank, 999);
+
                 _picture = new PictureBox
                 {
                     Anchor = AnchorStyles.None,
-                    Size = new Size(LogicalToDeviceUnits(58), LogicalToDeviceUnits(58)),   // ảnh vuông, nằm giữa dòng
+
+                    Size = new Size(
+                        LogicalToDeviceUnits(58),
+                        LogicalToDeviceUnits(58)),
+
                     SizeMode = PictureBoxSizeMode.Zoom,
                     BackColor = Look.ImageBg
                 };
+
                 Round(_picture, 6);
-                _name = MakeLabel("", Look.Row, AppTheme.TextDark, ContentAlignment.MiddleLeft);
+
+                _name = MakeLabel(
+                    "",
+                    Look.Row,
+                    AppTheme.TextDark,
+                    ContentAlignment.MiddleLeft);
 
                 Controls.Add(_rank, 0, 0);
                 Controls.Add(_picture, 1, 0);
                 Controls.Add(_name, 2, 0);
-                foreach (Control c in Controls)                       // bấm vào số, ảnh hay tên đều tính là bấm dòng
+
+                foreach (Control control in Controls)
                 {
-                    c.Cursor = Cursors.Hand;
-                    c.Click += (_, _) => OnClick(EventArgs.Empty);
+                    control.Cursor = Cursors.Hand;
+
+                    control.Click += (_, _) =>
+                        OnClick(EventArgs.Empty);
                 }
             }
 
-            /// <summary>item = null thì ẩn dòng (chưa đủ sản phẩm bán chạy).</summary>
-            public void Show(TopProductItem? item)
+            public void UpdateData(TopProductItem? item)
             {
-                Visible = item != null;
-                _picture.Image?.Dispose();                           // bỏ ảnh của sản phẩm trước đó
+                _picture.Image?.Dispose();
                 _picture.Image = null;
-                if (item is not { } it) { ProductId = 0; return; }
 
-                ProductId = it.ProductId;
-                _rank.Text = it.Rank.ToString();
-                _name.Text = it.ProductName;
-                _picture.Image = AppTheme.LoadImageFromFile(it.ImagePath);   
+                if (item is not { } product)
+                {
+                    ProductId = 0;
+
+                    _rank.Text = "";
+                    _name.Text = "";
+
+                    Visible = false;
+
+                    return;
+                }
+
+                Visible = true;
+
+                ProductId = product.ProductId;
+
+                _rank.Text = product.Rank.ToString();
+
+                _name.Text = product.ProductName;
+
+                _picture.Image =
+                    AppTheme.LoadImageFromFile(product.ImagePath);
             }
         }
+
+        // =========================================================
+        // AVATAR HÌNH TRÒN
+        // =========================================================
 
         private sealed class AvatarBox : Control
         {
@@ -630,69 +1565,145 @@ namespace QuanLiCuaHangHoa.GUI
 
             public AvatarBox()
             {
-                SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint
-                         | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+                SetStyle(
+                    ControlStyles.UserPaint |
+                    ControlStyles.OptimizedDoubleBuffer |
+                    ControlStyles.AllPaintingInWmPaint |
+                    ControlStyles.ResizeRedraw |
+                    ControlStyles.SupportsTransparentBackColor,
+                    true);
             }
 
-            /// <summary>Gán ảnh (AvatarBox giữ và tự giải phóng ảnh cũ). null = hiện ô màu be.</summary>
             public Image? Image
             {
                 get => _image;
+
                 set
                 {
-                    if (ReferenceEquals(_image, value)) return;
+                    if (ReferenceEquals(_image, value))
+                        return;
+
                     _image?.Dispose();
+
                     _image = value;
+
                     DropCache();
+
                     Invalidate();
                 }
             }
 
-            protected override void OnResize(EventArgs e) { base.OnResize(e); DropCache(); }
-            private void DropCache() { _scaled?.Dispose(); _scaled = null; }
+            protected override void OnResize(EventArgs e)
+            {
+                base.OnResize(e);
+
+                DropCache();
+
+                Invalidate();
+            }
+
+            private void DropCache()
+            {
+                _scaled?.Dispose();
+
+                _scaled = null;
+            }
 
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
-                int pen = Math.Max(2, LogicalToDeviceUnits(2));
-                int d = Math.Min(Width, Height) - pen;
-                if (d < 8) return;
-                var rect = new Rectangle((Width - d) / 2, (Height - d) / 2, d, d);
-                var g = e.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
+
+                int penWidth = Math.Max(
+                    2,
+                    LogicalToDeviceUnits(2));
+
+                int diameter =
+                    Math.Min(Width, Height) - penWidth;
+
+                if (diameter < 8)
+                    return;
+
+                var rect = new Rectangle(
+                    (Width - diameter) / 2,
+                    (Height - diameter) / 2,
+                    diameter,
+                    diameter);
+
+                Graphics g = e.Graphics;
+
+                g.SmoothingMode =
+                    SmoothingMode.AntiAlias;
 
                 if (_image != null)
                 {
-                    _scaled ??= CoverScale(_image, d);
+                    _scaled ??= CoverScale(
+                        _image,
+                        diameter);
+
                     using var brush = new TextureBrush(_scaled);
-                    brush.TranslateTransform(rect.X, rect.Y);
+
+                    brush.TranslateTransform(
+                        rect.X,
+                        rect.Y);
+
                     g.FillEllipse(brush, rect);
                 }
                 else
                 {
-                    using var fill = new SolidBrush(AppTheme.MenuInactiveBg);
+                    using var fill = new SolidBrush(
+                        AppTheme.MenuInactiveBg);
+
                     g.FillEllipse(fill, rect);
                 }
-                using var border = new Pen(AppTheme.MenuActiveBg, pen);
+
+                using var border = new Pen(
+                    AppTheme.MenuActiveBg,
+                    penWidth);
+
                 g.DrawEllipse(border, rect);
             }
 
-            /// <summary>Phóng ảnh phủ kín hình vuông d x d (cắt phần thừa ở giữa).</summary>
-            private static Bitmap CoverScale(Image src, int d)
+            private static Bitmap CoverScale(
+                Image source,
+                int diameter)
             {
-                var bmp = new Bitmap(d, d);
-                using var g = Graphics.FromImage(bmp);
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                float scale = Math.Max(d / (float)src.Width, d / (float)src.Height);
-                float w = src.Width * scale, h = src.Height * scale;
-                g.DrawImage(src, (d - w) / 2f, (d - h) / 2f, w, h);
-                return bmp;
+                var bitmap = new Bitmap(
+                    diameter,
+                    diameter);
+
+                using var g = Graphics.FromImage(bitmap);
+
+                g.InterpolationMode =
+                    InterpolationMode.HighQualityBicubic;
+
+                g.PixelOffsetMode =
+                    PixelOffsetMode.HighQuality;
+
+                float scale = Math.Max(
+                    diameter / (float)source.Width,
+                    diameter / (float)source.Height);
+
+                float width = source.Width * scale;
+                float height = source.Height * scale;
+
+                g.DrawImage(
+                    source,
+                    (diameter - width) / 2f,
+                    (diameter - height) / 2f,
+                    width,
+                    height);
+
+                return bitmap;
             }
 
             protected override void Dispose(bool disposing)
             {
-                if (disposing) { _image?.Dispose(); _scaled?.Dispose(); }
+                if (disposing)
+                {
+                    _image?.Dispose();
+                    _scaled?.Dispose();
+                }
+
                 base.Dispose(disposing);
             }
         }

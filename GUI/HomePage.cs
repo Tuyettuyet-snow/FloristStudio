@@ -1,4 +1,7 @@
-﻿using System;
+﻿
+#nullable enable
+
+using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 using FloristStudio.SharedUI.Design;
@@ -8,75 +11,230 @@ namespace QuanLiCuaHangHoa.GUI
 {
     public partial class HomePage : BasePage
     {
+        // =========================================================
+        // DỊCH VỤ VÀ TRẠNG THÁI
+        // =========================================================
+
         private readonly DashboardService _service = new();
+
         private StatPeriod _period = StatPeriod.Day;
-        private string? _avatarPath;                         
+
+        private string? _avatarPath;
+
+        private bool _isRefreshing;
+
+        // =========================================================
+        // KHỞI TẠO TRANG HOME
+        // =========================================================
 
         public HomePage()
         {
-            BuildUi();                                       
+            BuildUi();
             WireEvents();
         }
 
+        // =========================================================
+        // GẮN SỰ KIỆN
+        // =========================================================
+
         private void WireEvents()
         {
-            foreach (var (period, button) in _periodButtons)
-                button.Click += (_, _) => SelectPeriod(period);
+            // Sự kiện chuyển đổi kỳ thống kê
+            foreach (var item in _periodButtons)
+            {
+                StatPeriod period = item.Key;
+                Button button = item.Value;
 
-            _avatar.Click += (_, _) => OnAvatarClick();
-            _topProducts.ProductClicked += (_, productId) => OnProductClicked(productId);
+                button.Click += (_, _) =>
+                {
+                    SelectPeriod(period);
+                };
+            }
+
+            // Sự kiện nhấn avatar
+            _avatar.Click += (_, _) =>
+            {
+                OnAvatarClick();
+            };
+
+            // Sự kiện chọn sản phẩm bán chạy
+            _topProducts.ProductClicked += productId =>
+            {
+                OnProductClicked(productId);
+            };
         }
 
-       
+        // =========================================================
+        // TỰ ĐỘNG TẢI DỮ LIỆU KHI TRANG ĐƯỢC GẮN VÀO SHELL
+        // =========================================================
+
         protected override void OnParentChanged(EventArgs e)
         {
             base.OnParentChanged(e);
-            if (Parent != null && LicenseManager.UsageMode != LicenseUsageMode.Designtime) RefreshDashboard();
+
+            if (Parent == null)
+                return;
+
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+                return;
+
+            if (!IsDisposed && !Disposing)
+            {
+                RefreshDashboard();
+            }
         }
 
-        private void SelectPeriod(StatPeriod period)
-        {
-            _period = period;
-            HighlightPeriod(period);
-            RefreshDashboard();
-        }
+        // =========================================================
+        // TẢI VÀ CẬP NHẬT DỮ LIỆU DASHBOARD
+        // =========================================================
 
         public void RefreshDashboard()
         {
-            DashboardSnapshot snapshot;
+            if (IsDisposed || Disposing || _isRefreshing)
+                return;
+
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+                return;
+
+            _isRefreshing = true;
+
             try
             {
-                snapshot = _service.GetDashboardSnapshot(_period);      
+                // Lấy dữ liệu từ tầng nghiệp vụ BLL
+                DashboardSnapshot snapshot =
+                    _service.GetDashboardSnapshot(_period);
+
+                if (snapshot == null)
+                    return;
+
+                // -------------------------------------------------
+                // 1. CẬP NHẬT ẢNH ĐẠI DIỆN
+                // -------------------------------------------------
+
+                ShowAvatar(snapshot.AvatarImagePath);
+
+                // -------------------------------------------------
+                // 2. CẬP NHẬT 4 THẺ KPI
+                // -------------------------------------------------
+
+                int count = Math.Min(
+                    _kpiCards.Count,
+                    snapshot.Kpis.Count);
+
+                for (int i = 0; i < count; i++)
+                {
+                    _kpiCards[i].UpdateData(snapshot.Kpis[i]);
+                }
+
+                // -------------------------------------------------
+                // 3. CẬP NHẬT BIỂU ĐỒ
+                // -------------------------------------------------
+
+                _chart.SetData(snapshot.ChartPoints);
+
+                // -------------------------------------------------
+                // 4. CẬP NHẬT SẢN PHẨM BÁN CHẠY
+                // -------------------------------------------------
+
+                _topProducts.UpdateData(snapshot.TopProducts);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Không tải được dữ liệu Trang chủ.\n" + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    FindForm(),
+                    "Không thể tải dữ liệu Trang chủ.\n\n" + ex.Message,
+                    "Lỗi tải dữ liệu",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                _isRefreshing = false;
+            }
+        }
+
+        // =========================================================
+        // CHUYỂN ĐỔI KỲ THỐNG KÊ
+        // =========================================================
+
+        private void SelectPeriod(StatPeriod period)
+        {
+            if (_period == period)
+                return;
+
+            _period = period;
+
+            // Đổi màu nút đang được chọn
+            HighlightPeriod(period);
+
+            // Tải lại thống kê theo kỳ mới
+            RefreshDashboard();
+        }
+
+        // =========================================================
+        // CẬP NHẬT ẢNH ĐẠI DIỆN
+        // =========================================================
+
+        private void ShowAvatar(string? path)
+        {
+            if (string.Equals(
+                path,
+                _avatarPath,
+                StringComparison.OrdinalIgnoreCase))
+            {
                 return;
             }
 
-            ShowAvatar(snapshot.AvatarImagePath);
-            for (int i = 0; i < _kpiCards.Count && i < snapshot.Kpis.Count; i++)
-                _kpiCards[i].Show(snapshot.Kpis[i]);
-            _chart.SetData(snapshot.ChartPoints);
-            _topProducts.Show(snapshot.TopProducts);
+            _avatarPath = path;
+
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                _avatar.Image = null;
+                return;
+            }
+
+            // AvatarBox tự quản lý và giải phóng ảnh cũ
+            _avatar.Image = AppTheme.LoadImageFromFile(path);
         }
 
-        private void ShowAvatar(string path)
-        {
-            if (path == _avatarPath) return;
-            _avatarPath = path;
-            _avatar.Image = AppTheme.LoadImageFromFile(path);           
-        }
+        // =========================================================
+        // ĐIỀU HƯỚNG ĐẾN HỒ SƠ VÀ CÀI ĐẶT
+        // =========================================================
 
         private void OnAvatarClick()
         {
-            if (Navigator != null) Navigator.NavigateTo(MenuPageKey.HoSoCaiDat);
-            else MessageBox.Show("Chưa liên kết trang Hồ sơ & Cài đặt trong MainShellForm.", "Thông báo");
+            if (Navigator != null)
+            {
+                Navigator.NavigateTo(MenuPageKey.HoSoCaiDat);
+                return;
+            }
+
+            MessageBox.Show(
+                FindForm(),
+                "Chưa liên kết trang Hồ sơ & Cài đặt trong MainShellForm.",
+                "Thông báo",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
+
+        // =========================================================
+        // ĐIỀU HƯỚNG ĐẾN TRANG SẢN PHẨM
+        // =========================================================
 
         private void OnProductClicked(int productId)
         {
-            Navigator?.NavigateTo(MenuPageKey.SanPham);
+            if (Navigator != null)
+            {
+                Navigator.NavigateTo(MenuPageKey.SanPham);
+                return;
+            }
+
+            MessageBox.Show(
+                FindForm(),
+                $"Bạn đã chọn sản phẩm có mã: {productId}.",
+                "Thông tin sản phẩm",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }
