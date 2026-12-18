@@ -4,7 +4,6 @@
 using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 
 using FloristStudio.SharedUI.Design;
@@ -15,7 +14,7 @@ namespace QuanLiCuaHangHoa.GUI
     public partial class ProfilePage : BasePage
     {
         // =================================================
-        // SERVICES
+        // 1. SERVICES VÀ TRẠNG THÁI
         // =================================================
 
         private readonly ProfileService _profileService = new();
@@ -24,9 +23,11 @@ namespace QuanLiCuaHangHoa.GUI
 
         private bool _eventsWired;
         private bool _isLoading;
+        private bool _uiReady;
+        private bool _hasLoaded;
 
         // =================================================
-        // CONSTRUCTOR
+        // 2. CONSTRUCTOR
         // =================================================
 
         public ProfilePage()
@@ -34,10 +35,12 @@ namespace QuanLiCuaHangHoa.GUI
             InitializeComponent();
 
             WireEvents();
+
+            _uiReady = true;
         }
 
         // =================================================
-        // ĐĂNG KÝ SỰ KIỆN
+        // 3. ĐĂNG KÝ SỰ KIỆN
         // =================================================
 
         private void WireEvents()
@@ -47,79 +50,84 @@ namespace QuanLiCuaHangHoa.GUI
 
             _eventsWired = true;
 
-            // Nút chức năng
-            if (_btnChangeAvatar != null)
-                _btnChangeAvatar.Click +=
-                    (_, _) => OnChangeAvatarClick();
+            _btnChangeAvatar.Click +=
+                (_, _) => OnChangeAvatarClick();
 
-            if (_btnSaveInfo != null)
-                _btnSaveInfo.Click +=
-                    (_, _) => OnSavePersonalInfoClick();
+            _btnSaveInfo.Click +=
+                (_, _) => OnSavePersonalInfoClick();
 
-            if (_btnSavePassword != null)
-                _btnSavePassword.Click +=
-                    (_, _) => OnSavePasswordClick();
+            _btnSavePassword.Click +=
+                (_, _) => OnSavePasswordClick();
 
-            // Thông tin cá nhân
-            if (_txtFullName != null)
-                _txtFullName.EnterPressed +=
-                    (_, _) => OnSavePersonalInfoClick();
+            _txtFullName.EnterPressed +=
+                (_, _) => OnSavePersonalInfoClick();
 
-            if (_txtEmail != null)
-                _txtEmail.EnterPressed +=
-                    (_, _) => OnSavePersonalInfoClick();
+            _txtEmail.EnterPressed +=
+                (_, _) => OnSavePersonalInfoClick();
 
-            if (_txtPhone != null)
-                _txtPhone.EnterPressed +=
-                    (_, _) => OnSavePersonalInfoClick();
+            _txtPhone.EnterPressed +=
+                (_, _) => OnSavePersonalInfoClick();
 
-            // Mật khẩu
-            if (_txtCurrentPassword != null)
-                _txtCurrentPassword.EnterPressed +=
-                    (_, _) => _txtNewPassword?.FocusAndSelect();
+            _txtCurrentPassword.EnterPressed +=
+                (_, _) => _txtNewPassword.FocusAndSelect();
 
-            if (_txtNewPassword != null)
-                _txtNewPassword.EnterPressed +=
-                    (_, _) => _txtConfirmPassword?.FocusAndSelect();
+            _txtNewPassword.EnterPressed +=
+                (_, _) => _txtConfirmPassword.FocusAndSelect();
 
-            if (_txtConfirmPassword != null)
-                _txtConfirmPassword.EnterPressed +=
-                    (_, _) => OnSavePasswordClick();
+            _txtConfirmPassword.EnterPressed +=
+                (_, _) => OnSavePasswordClick();
         }
 
         // =================================================
-        // KHI TRANG ĐƯỢC GẮN VÀO FORM
+        // 4. THEO DÕI TRẠNG THÁI HIỂN THỊ
         // =================================================
 
         protected override void OnParentChanged(EventArgs e)
         {
             base.OnParentChanged(e);
 
-            if (Parent == null)
+            TryLoadWhenReady();
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+
+            TryLoadWhenReady();
+        }
+
+        private void TryLoadWhenReady()
+        {
+            if (!_uiReady)
                 return;
 
             if (LicenseManager.UsageMode ==
                 LicenseUsageMode.Designtime)
                 return;
 
-            if (_isLoading)
+            if (IsDisposed || Disposing)
+                return;
+
+            if (Parent == null || !Visible)
+                return;
+
+            if (_hasLoaded || _isLoading)
                 return;
 
             ClearPasswordInputs();
-
             LoadProfileData();
         }
 
         // =================================================
-        // TẢI DỮ LIỆU HỒ SƠ
+        // 5. TẢI DỮ LIỆU HỒ SƠ
         // =================================================
 
         public void LoadProfileData()
         {
-            if (IsDisposed || Disposing)
-                return;
-
-            if (_isLoading)
+            if (!_uiReady ||
+                IsDisposed ||
+                Disposing ||
+                _isLoading)
                 return;
 
             _isLoading = true;
@@ -129,10 +137,17 @@ namespace QuanLiCuaHangHoa.GUI
                 ProfileViewModel vm =
                     _profileService.LoadCurrentProfile();
 
+                if (vm == null)
+                    return;
+
                 BindProfileToControls(vm);
+
+                _hasLoaded = true;
             }
             catch (Exception ex)
             {
+                _hasLoaded = false;
+
                 MessageBox.Show(
                     FindForm(),
                     "Không tải được thông tin hồ sơ.\n\n" +
@@ -149,79 +164,79 @@ namespace QuanLiCuaHangHoa.GUI
         }
 
         // =================================================
-        // HIỂN THỊ DỮ LIỆU LÊN GIAO DIỆN
+        // 6. HIỂN THỊ DỮ LIỆU LÊN GIAO DIỆN
         // =================================================
 
         private void BindProfileToControls(ProfileViewModel vm)
         {
-            if (vm == null)
+            if (IsDisposed || Disposing)
                 return;
 
-            // Thông tin hiển thị
-            if (_lblDisplayName != null)
-                _lblDisplayName.Text = vm.FullName;
+            // Thông tin khu vực đầu trang
+            _lblDisplayName.Text =
+                vm.FullName ?? string.Empty;
 
-            if (_lblDisplayRole != null)
-                _lblDisplayRole.Text = vm.RoleDisplay;
+            _lblDisplayRole.Text =
+                vm.RoleDisplay ?? string.Empty;
 
-            if (_lblEmailValue != null)
-                _lblEmailValue.Text = vm.Email;
+            // Thông tin liên hệ
+            _lblEmailValue.Text =
+                vm.Email ?? string.Empty;
 
-            if (_lblPhoneValue != null)
-                _lblPhoneValue.Text = vm.MaskedPhoneNumber;
+            _lblPhoneValue.Text =
+                vm.MaskedPhoneNumber ?? string.Empty;
 
-            // Các ô nhập liệu
-            if (_txtFullName != null)
-                _txtFullName.Text = vm.FullName;
+            // Các trường thông tin cá nhân
+            _txtFullName.Text =
+                vm.FullName ?? string.Empty;
 
-            if (_txtEmail != null)
-                _txtEmail.Text = vm.Email;
+            _txtEmail.Text =
+                vm.Email ?? string.Empty;
 
-            if (_txtPhone != null)
-                _txtPhone.Text = vm.PhoneNumber;
+            _txtPhone.Text =
+                vm.PhoneNumber ?? string.Empty;
 
-            if (_txtRole != null)
-                _txtRole.Text = vm.RoleDisplay;
+            _txtRole.Text =
+                vm.RoleDisplay ?? string.Empty;
 
             // Ảnh đại diện
-            if (vm.AvatarRelativePath != _shownAvatarPath)
+            string? avatarPath =
+                vm.AvatarRelativePath;
+
+            bool avatarNeedsReload =
+                !string.Equals(
+                    avatarPath,
+                    _shownAvatarPath,
+                    StringComparison.OrdinalIgnoreCase
+                )
+                || _picAvatar.Image == null;
+
+            if (avatarNeedsReload)
             {
-                _shownAvatarPath = vm.AvatarRelativePath;
+                Image? avatar =
+                    LoadAvatarImage(avatarPath);
 
-                if (_picAvatar != null)
-                {
-                    Image? newImage =
-                        LoadAvatarImage(vm.AvatarRelativePath);
+                _picAvatar.Image = avatar;
 
-                    Image? oldImage = _picAvatar.Image;
-
-                    _picAvatar.Image = newImage;
-
-                    // Giải phóng ảnh cũ nếu ảnh do trang này tạo.
-                    if (oldImage != null &&
-                        !ReferenceEquals(oldImage, newImage))
-                    {
-                        oldImage.Dispose();
-                    }
-                }
+                _shownAvatarPath = avatarPath;
             }
         }
 
         // =================================================
-        // TẢI ẢNH ĐẠI DIỆN
+        // 7. TẢI ẢNH ĐẠI DIỆN
         // =================================================
 
-        private static Image? LoadAvatarImage(string? relativePath)
+        private static Image? LoadAvatarImage(
+            string? relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath))
                 return null;
 
             try
             {
-                Image? image =
-                    AppTheme.LoadImageFromFile(relativePath);
-
-                return image;
+                return AppTheme.LoadImageFromFile(
+                    relativePath
+                );
             }
             catch
             {
@@ -230,23 +245,21 @@ namespace QuanLiCuaHangHoa.GUI
         }
 
         // =================================================
-        // XÓA CÁC Ô MẬT KHẨU
+        // 8. XÓA CÁC Ô NHẬP MẬT KHẨU
         // =================================================
 
         private void ClearPasswordInputs()
         {
-            if (_txtCurrentPassword != null)
-                _txtCurrentPassword.Text = "";
+            if (IsDisposed || Disposing)
+                return;
 
-            if (_txtNewPassword != null)
-                _txtNewPassword.Text = "";
-
-            if (_txtConfirmPassword != null)
-                _txtConfirmPassword.Text = "";
+            _txtCurrentPassword.Text = string.Empty;
+            _txtNewPassword.Text = string.Empty;
+            _txtConfirmPassword.Text = string.Empty;
         }
 
         // =================================================
-        // ĐỔI ẢNH ĐẠI DIỆN
+        // 9. ĐỔI ẢNH ĐẠI DIỆN
         // =================================================
 
         private void OnChangeAvatarClick()
@@ -259,7 +272,6 @@ namespace QuanLiCuaHangHoa.GUI
                     "Tệp hình ảnh (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg",
 
                 CheckFileExists = true,
-
                 Multiselect = false
             };
 
@@ -269,70 +281,49 @@ namespace QuanLiCuaHangHoa.GUI
 
             Run(
                 () => _profileService.UpdateAvatarFromLocalFile(
-                    dialog.FileName),
-
+                    dialog.FileName
+                ),
                 "Đổi ảnh đại diện",
-
                 LoadProfileData
             );
         }
 
         // =================================================
-        // LƯU THÔNG TIN CÁ NHÂN
+        // 10. LƯU THÔNG TIN CÁ NHÂN
         // =================================================
 
         private void OnSavePersonalInfoClick()
         {
-            if (_txtFullName == null ||
-                _txtEmail == null ||
-                _txtPhone == null)
-            {
-                ShowControlError();
-                return;
-            }
-
             Run(
                 () => _profileService.SavePersonalInfo(
                     _txtFullName.Text,
                     _txtEmail.Text,
                     _txtPhone.Text
                 ),
-
                 "Kiểm tra thông tin",
-
                 LoadProfileData
             );
         }
 
         // =================================================
-        // ĐỔI MẬT KHẨU
+        // 11. ĐỔI MẬT KHẨU
         // =================================================
 
         private void OnSavePasswordClick()
         {
-            if (_txtCurrentPassword == null ||
-                _txtNewPassword == null ||
-                _txtConfirmPassword == null)
-            {
-                ShowControlError();
-                return;
-            }
-
             Run(
                 () => _profileService.ChangePassword(
                     _txtCurrentPassword.Text,
                     _txtNewPassword.Text,
                     _txtConfirmPassword.Text
                 ),
-
                 "Kiểm tra mật khẩu",
-
                 ClearPasswordInputs
             );
         }
 
         // =================================================
-        // XỬ LÝ KẾT QUẢ
+        // 12. XỬ LÝ KẾT QUẢ THAO TÁC
         // =================================================
 
         private void Run(
@@ -353,7 +344,8 @@ namespace QuanLiCuaHangHoa.GUI
             {
                 MessageBox.Show(
                     FindForm(),
-                    "Có lỗi xảy ra.\n\n" + ex.Message,
+                    "Có lỗi xảy ra trong quá trình xử lý.\n\n" +
+                    ex.Message,
                     "Lỗi",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
@@ -362,32 +354,47 @@ namespace QuanLiCuaHangHoa.GUI
                 return;
             }
 
-            if (result.IsSuccess)
+            if (result == null)
             {
-                try
-                {
-                    onSuccess();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        FindForm(),
-                        "Đã lưu dữ liệu nhưng không thể làm mới giao diện.\n\n" +
-                        ex.Message,
-                        "Thông báo",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                MessageBox.Show(
+                    FindForm(),
+                    "Không nhận được kết quả xử lý từ hệ thống.",
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
 
-                    return;
-                }
+                return;
+            }
 
+            if (!result.IsSuccess)
+            {
                 MessageBox.Show(
                     FindForm(),
                     result.Message,
-                    "Thành công",
+                    failTitle,
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
+                    MessageBoxIcon.Warning
+                );
+
+                FieldOf(result.Field)?.FocusAndSelect();
+
+                return;
+            }
+
+            try
+            {
+                onSuccess();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    FindForm(),
+                    "Thao tác đã thành công nhưng không thể " +
+                    "cập nhật giao diện.\n\n" + ex.Message,
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
                 );
 
                 return;
@@ -396,25 +403,28 @@ namespace QuanLiCuaHangHoa.GUI
             MessageBox.Show(
                 FindForm(),
                 result.Message,
-                failTitle,
+                "Thành công",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Warning
+                MessageBoxIcon.Information
             );
-
-            FieldOf(result.Field)?.FocusAndSelect();
         }
 
         // =================================================
-        // XÁC ĐỊNH Ô CẦN HIỂN THỊ LỖI
+        // 13. XÁC ĐỊNH TRƯỜNG CẦN HIỂN THỊ LỖI
         // =================================================
 
         private RoundedTextBox? FieldOf(ProfileField field)
         {
             return field switch
             {
-                ProfileField.FullName => _txtFullName,
-                ProfileField.Email => _txtEmail,
-                ProfileField.Phone => _txtPhone,
+                ProfileField.FullName =>
+                    _txtFullName,
+
+                ProfileField.Email =>
+                    _txtEmail,
+
+                ProfileField.Phone =>
+                    _txtPhone,
 
                 ProfileField.CurrentPassword =>
                     _txtCurrentPassword,
@@ -427,43 +437,6 @@ namespace QuanLiCuaHangHoa.GUI
 
                 _ => null
             };
-        }
-
-        // =================================================
-        // THÔNG BÁO CONTROL THIẾU
-        // =================================================
-
-        private void ShowControlError()
-        {
-            MessageBox.Show(
-                FindForm(),
-                "Một số thành phần giao diện Hồ sơ chưa được khởi tạo.\n" +
-                "Vui lòng kiểm tra ProfilePage.Designer.cs.",
-                "Lỗi giao diện",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning
-            );
-        }
-
-        // =================================================
-        // GIẢI PHÓNG TÀI NGUYÊN
-        // =================================================
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                if (_picAvatar != null)
-                {
-                    Image? image = _picAvatar.Image;
-
-                    _picAvatar.Image = null;
-
-                    image?.Dispose();
-                }
-            }
-
-            base.Dispose(disposing);
         }
     }
 }

@@ -11,10 +11,7 @@ namespace QuanLiCuaHangHoa.GUI
 {
     public partial class HomePage : BasePage
     {
-        // =========================================================
-        // DỊCH VỤ VÀ TRẠNG THÁI
-        // =========================================================
-
+    
         private readonly DashboardService _service = new();
 
         private StatPeriod _period = StatPeriod.Day;
@@ -23,9 +20,7 @@ namespace QuanLiCuaHangHoa.GUI
 
         private bool _isRefreshing;
 
-        // =========================================================
-        // KHỞI TẠO TRANG HOME
-        // =========================================================
+        
 
         public HomePage()
         {
@@ -33,10 +28,7 @@ namespace QuanLiCuaHangHoa.GUI
             WireEvents();
         }
 
-        // =========================================================
-        // GẮN SỰ KIỆN
-        // =========================================================
-
+       
         private void WireEvents()
         {
             // Sự kiện chuyển đổi kỳ thống kê
@@ -64,10 +56,7 @@ namespace QuanLiCuaHangHoa.GUI
             };
         }
 
-        // =========================================================
-        // TỰ ĐỘNG TẢI DỮ LIỆU KHI TRANG ĐƯỢC GẮN VÀO SHELL
-        // =========================================================
-
+     
         protected override void OnParentChanged(EventArgs e)
         {
             base.OnParentChanged(e);
@@ -84,9 +73,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =========================================================
-        // TẢI VÀ CẬP NHẬT DỮ LIỆU DASHBOARD
-        // =========================================================
+       
 
         public void RefreshDashboard()
         {
@@ -107,17 +94,9 @@ namespace QuanLiCuaHangHoa.GUI
                 if (snapshot == null)
                     return;
 
-                // -------------------------------------------------
-                // 1. CẬP NHẬT ẢNH ĐẠI DIỆN
-                // -------------------------------------------------
+                 ShowAvatar(snapshot.AvatarImagePath);
 
-                ShowAvatar(snapshot.AvatarImagePath);
-
-                // -------------------------------------------------
-                // 2. CẬP NHẬT 4 THẺ KPI
-                // -------------------------------------------------
-
-                int count = Math.Min(
+                                int count = Math.Min(
                     _kpiCards.Count,
                     snapshot.Kpis.Count);
 
@@ -126,15 +105,7 @@ namespace QuanLiCuaHangHoa.GUI
                     _kpiCards[i].UpdateData(snapshot.Kpis[i]);
                 }
 
-                // -------------------------------------------------
-                // 3. CẬP NHẬT BIỂU ĐỒ
-                // -------------------------------------------------
-
-                _chart.SetData(snapshot.ChartPoints);
-
-                // -------------------------------------------------
-                // 4. CẬP NHẬT SẢN PHẨM BÁN CHẠY
-                // -------------------------------------------------
+                              _chart.SetData(snapshot.ChartPoints);
 
                 _topProducts.UpdateData(snapshot.TopProducts);
             }
@@ -153,9 +124,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =========================================================
-        // CHUYỂN ĐỔI KỲ THỐNG KÊ
-        // =========================================================
+       
 
         private void SelectPeriod(StatPeriod period)
         {
@@ -171,10 +140,7 @@ namespace QuanLiCuaHangHoa.GUI
             RefreshDashboard();
         }
 
-        // =========================================================
-        // CẬP NHẬT ẢNH ĐẠI DIỆN
-        // =========================================================
-
+      
         private void ShowAvatar(string? path)
         {
             if (string.Equals(
@@ -197,11 +163,7 @@ namespace QuanLiCuaHangHoa.GUI
             _avatar.Image = AppTheme.LoadImageFromFile(path);
         }
 
-        // =========================================================
-        // ĐIỀU HƯỚNG ĐẾN HỒ SƠ VÀ CÀI ĐẶT
-        // =========================================================
-
-        private void OnAvatarClick()
+              private void OnAvatarClick()
         {
             if (Navigator != null)
             {
@@ -217,11 +179,7 @@ namespace QuanLiCuaHangHoa.GUI
                 MessageBoxIcon.Information);
         }
 
-        // =========================================================
-        // ĐIỀU HƯỚNG ĐẾN TRANG SẢN PHẨM
-        // =========================================================
-
-        private void OnProductClicked(int productId)
+                private void OnProductClicked(int productId)
         {
             if (Navigator != null)
             {

@@ -15,9 +15,7 @@ namespace QuanLiCuaHangHoa.GUI
 {
     partial class HomePage
     {
-        // =========================================================
-        // CẤU HÌNH GIAO DIỆN
-        // =========================================================
+       
 
         private const int HeaderHeight = 52;
         private const int KpiRowHeight = 118;
@@ -25,9 +23,6 @@ namespace QuanLiCuaHangHoa.GUI
 
         private const string FlowerFile = "kpi_flower.png";
 
-        // =========================================================
-        // BẢNG MÀU LUXURY FLORAL
-        // =========================================================
 
         private static class Look
         {
@@ -75,9 +70,7 @@ namespace QuanLiCuaHangHoa.GUI
             public static readonly Font Row = new("Segoe UI", 10F, FontStyle.Bold);
         }
 
-        // =========================================================
-        // CÁC CONTROL DÙNG CHUNG
-        // =========================================================
+       
 
         private readonly Dictionary<StatPeriod, Button> _periodButtons = new();
 
@@ -90,10 +83,18 @@ namespace QuanLiCuaHangHoa.GUI
         private Image? _flowerImage;
         private ToolTip? _toolTip;
 
-        // =========================================================
-        // DỰNG GIAO DIỆN CHÍNH
-        // =========================================================
 
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
+
+                cp.ExStyle |= 0x02000000;
+
+                return cp;
+            }
+        }
         private void BuildUi()
         {
             SuspendLayout();
@@ -126,10 +127,6 @@ namespace QuanLiCuaHangHoa.GUI
 
             ResumeLayout(true);
         }
-
-        // =========================================================
-        // HEADER
-        // =========================================================
 
         private Control BuildHeader()
         {
@@ -203,10 +200,6 @@ namespace QuanLiCuaHangHoa.GUI
             return header;
         }
 
-        // =========================================================
-        // KPI - 4 THẺ THỐNG KÊ
-        // =========================================================
-
         private Control BuildKpiRow()
         {
             string[] titles =
@@ -244,10 +237,7 @@ namespace QuanLiCuaHangHoa.GUI
             return row;
         }
 
-        // =========================================================
-        // BIỂU ĐỒ VÀ SẢN PHẨM BÁN CHẠY
-        // =========================================================
-
+       
         private Control BuildBottomRow()
         {
             var row = Grid(
@@ -277,9 +267,7 @@ namespace QuanLiCuaHangHoa.GUI
             return row;
         }
 
-        // =========================================================
-        // HIGHLIGHT TAB THỜI GIAN
-        // =========================================================
+       
 
         private void HighlightPeriod(StatPeriod active)
         {
@@ -304,26 +292,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =========================================================
-        // CHỐNG NHẤP NHÁY
-        // =========================================================
-
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                var cp = base.CreateParams;
-
-                cp.ExStyle |= 0x02000000;
-
-                return cp;
-            }
-        }
-
-        // =========================================================
-        // GIẢI PHÓNG TÀI NGUYÊN
-        // =========================================================
-
+       
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -335,9 +304,6 @@ namespace QuanLiCuaHangHoa.GUI
             base.Dispose(disposing);
         }
 
-        // =========================================================
-        // HÀM HỖ TRỢ
-        // =========================================================
 
         private int Dp(int value)
         {
@@ -423,10 +389,7 @@ namespace QuanLiCuaHangHoa.GUI
             };
         }
 
-        // =========================================================
-        // CARD PANEL - KHUNG BO GÓC
-        // =========================================================
-
+        
         private class CardPanel : Panel
         {
             private int _radius = 14;
@@ -489,10 +452,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =========================================================
-        // KPI CARD
-        // =========================================================
-
+        
         private sealed class KpiCard : CardPanel
         {
             private readonly Label _title;

@@ -7,16 +7,14 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+
 using FloristStudio.SharedUI.Design;
 
 namespace QuanLiCuaHangHoa.GUI
 {
     public partial class ProfilePage
     {
-        // =====================================================
-        // CẤU HÌNH GIAO DIỆN
-        // =====================================================
-
+        
         private const int Gap = 16;
         private const int BandHeight = 40;
         private const int FieldHeight = 34;
@@ -24,10 +22,7 @@ namespace QuanLiCuaHangHoa.GUI
         private const int ButtonRowHeight = 56;
         private const int SideInset = 22;
 
-        // =====================================================
-        // CÁC CONTROL DÙNG CHUNG VỚI ProfilePage.cs
-        // =====================================================
-
+        
         private AvatarPicture _picAvatar = null!;
 
         private Label _lblDisplayName = null!;
@@ -49,10 +44,17 @@ namespace QuanLiCuaHangHoa.GUI
         private RoundedTextBox _txtNewPassword = null!;
         private RoundedTextBox _txtConfirmPassword = null!;
 
-        // =====================================================
-        // KHỞI TẠO GIAO DIỆN
-        // =====================================================
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var cp = base.CreateParams;
 
+                cp.ExStyle |= 0x02000000;
+
+                return cp;
+            }
+        }
         private void InitializeComponent()
         {
             SuspendLayout();
@@ -60,10 +62,10 @@ namespace QuanLiCuaHangHoa.GUI
             Name = "ProfilePage";
             BackColor = Color.FromArgb(251, 249, 244);
             Dock = DockStyle.Fill;
+
             MinimumSize = new Size(850, 520);
             Padding = new Padding(Dp(20));
 
-            // Layout chính
             TableLayoutPanel mainLayout = Grid(
                 "100%",
                 "72,100%"
@@ -71,13 +73,15 @@ namespace QuanLiCuaHangHoa.GUI
 
             mainLayout.Dock = DockStyle.Fill;
 
-            // Header
             Control header = BuildHeader();
-            header.Dock = DockStyle.Fill;
-            header.Margin = new Padding(0, 0, 0, Dp(12));
 
-            // Body
+            header.Dock = DockStyle.Fill;
+            header.Margin = new Padding(
+                0, 0, 0, Dp(12)
+            );
+
             Control body = BuildBody();
+
             body.Dock = DockStyle.Fill;
             body.Margin = Padding.Empty;
 
@@ -90,10 +94,7 @@ namespace QuanLiCuaHangHoa.GUI
             ResumeLayout(true);
         }
 
-        // =====================================================
-        // HEADER
-        // =====================================================
-
+     
         private Control BuildHeader()
         {
             TableLayoutPanel header = Grid(
@@ -128,9 +129,7 @@ namespace QuanLiCuaHangHoa.GUI
             return header;
         }
 
-        // =====================================================
-        // BODY
-        // =====================================================
+       
 
         private Control BuildBody()
         {
@@ -139,7 +138,7 @@ namespace QuanLiCuaHangHoa.GUI
                 "100%"
             );
 
-            // Bên trái
+            // Cột trái
             Control left = BuildLeftProfileCard();
 
             left.Margin = new Padding(
@@ -148,7 +147,7 @@ namespace QuanLiCuaHangHoa.GUI
 
             body.Controls.Add(left, 0, 0);
 
-            // Bên phải
+            // Cột phải
             TableLayoutPanel right = Grid(
                 "100%",
                 "56%,44%"
@@ -168,13 +167,11 @@ namespace QuanLiCuaHangHoa.GUI
             return body;
         }
 
-        // =====================================================
-        // THẺ HỒ SƠ CÁ NHÂN BÊN TRÁI
-        // =====================================================
+        
 
         private Control BuildLeftProfileCard()
         {
-            var card = new RoundedCard
+            RoundedCard card = new()
             {
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty,
@@ -212,7 +209,7 @@ namespace QuanLiCuaHangHoa.GUI
 
             _btnChangeAvatar.Anchor = AnchorStyles.None;
 
-            // Tên
+            // Tên người dùng
             _lblDisplayName = NewLabel(
                 "",
                 Style.DisplayName,
@@ -278,10 +275,7 @@ namespace QuanLiCuaHangHoa.GUI
             return card;
         }
 
-        // =====================================================
-        // THẺ THÔNG TIN CÁ NHÂN
-        // =====================================================
-
+      
         private Control BuildPersonalInfoCard()
         {
             _txtFullName = new RoundedTextBox
@@ -322,9 +316,6 @@ namespace QuanLiCuaHangHoa.GUI
             );
         }
 
-        // =====================================================
-        // THẺ ĐỔI MẬT KHẨU
-        // =====================================================
 
         private Control BuildSecurityCard()
         {
@@ -363,16 +354,14 @@ namespace QuanLiCuaHangHoa.GUI
             );
         }
 
-        // =====================================================
-        // TẠO CARD FORM DÙNG CHUNG
-        // =====================================================
+        
 
         private RoundedCard NewFormCard(
             string title,
             (string Label, RoundedTextBox Box)[] rows,
             GoldButton button)
         {
-            var card = new RoundedCard
+            RoundedCard card = new()
             {
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty
@@ -389,13 +378,17 @@ namespace QuanLiCuaHangHoa.GUI
                 0
             );
 
-            // Các trường nhập
-            string rowPercent = (100f / rows.Length)
-                .ToString(CultureInfo.InvariantCulture) + "%";
+            string rowPercent =
+                (100f / rows.Length).ToString(
+                    CultureInfo.InvariantCulture
+                ) + "%";
 
             TableLayoutPanel fields = Grid(
                 "34%,66%",
-                string.Join(",", rows.Select(_ => rowPercent))
+                string.Join(
+                    ",",
+                    rows.Select(_ => rowPercent)
+                )
             );
 
             fields.Padding = new Padding(
@@ -418,8 +411,9 @@ namespace QuanLiCuaHangHoa.GUI
 
                 RoundedTextBox box = rows[i].Box;
 
-                box.Anchor = AnchorStyles.Left |
-                             AnchorStyles.Right;
+                box.Anchor =
+                    AnchorStyles.Left |
+                    AnchorStyles.Right;
 
                 box.Height = Dp(FieldHeight);
                 box.Margin = Padding.Empty;
@@ -450,10 +444,6 @@ namespace QuanLiCuaHangHoa.GUI
             return card;
         }
 
-        // =====================================================
-        // HÀM TẠO GRID
-        // =====================================================
-
         private int Dp(int value)
         {
             return LogicalToDeviceUnits(value);
@@ -466,13 +456,14 @@ namespace QuanLiCuaHangHoa.GUI
             string[] c = cols.Split(',');
             string[] r = rows.Split(',');
 
-            var table = new TableLayoutPanel
+            TableLayoutPanel table = new()
             {
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty,
                 BackColor = Color.Transparent,
                 ColumnCount = c.Length,
-                RowCount = r.Length
+                RowCount = r.Length,
+                GrowStyle = TableLayoutPanelGrowStyle.FixedSize
             };
 
             foreach (string s in c)
@@ -497,7 +488,10 @@ namespace QuanLiCuaHangHoa.GUI
                     table.ColumnStyles.Add(
                         new ColumnStyle(
                             SizeType.Absolute,
-                            Dp(int.Parse(s))
+                            Dp(int.Parse(
+                                s,
+                                CultureInfo.InvariantCulture
+                            ))
                         )
                     );
                 }
@@ -525,7 +519,10 @@ namespace QuanLiCuaHangHoa.GUI
                     table.RowStyles.Add(
                         new RowStyle(
                             SizeType.Absolute,
-                            Dp(int.Parse(s))
+                            Dp(int.Parse(
+                                s,
+                                CultureInfo.InvariantCulture
+                            ))
                         )
                     );
                 }
@@ -542,9 +539,7 @@ namespace QuanLiCuaHangHoa.GUI
             );
         }
 
-        // =====================================================
-        // LABEL
-        // =====================================================
+       
 
         private static Label NewLabel(
             string text,
@@ -590,7 +585,9 @@ namespace QuanLiCuaHangHoa.GUI
                 AutoSize = true,
                 UseMnemonic = false,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(0, 0, Dp(12), 0),
+                Margin = new Padding(
+                    0, 0, Dp(12), 0
+                ),
                 BackColor = Color.Transparent
             };
         }
@@ -606,9 +603,7 @@ namespace QuanLiCuaHangHoa.GUI
             };
         }
 
-        // =====================================================
-        // BUTTON
-        // =====================================================
+      
 
         private GoldButton NewButton(
             string text,
@@ -624,10 +619,7 @@ namespace QuanLiCuaHangHoa.GUI
             };
         }
 
-        // =====================================================
-        // STYLE
-        // =====================================================
-
+      
         private static class Style
         {
             public static readonly Color Card =
@@ -696,12 +688,28 @@ namespace QuanLiCuaHangHoa.GUI
                     )
                 );
 
-                var path = new GraphicsPath();
+                GraphicsPath path = new();
 
                 path.AddArc(r.X, r.Y, d, d, 180, 90);
-                path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-                path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-                path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+                path.AddArc(
+                    r.Right - d, r.Y, d, d, 270, 90
+                );
+                path.AddArc(
+                    r.Right - d,
+                    r.Bottom - d,
+                    d,
+                    d,
+                    0,
+                    90
+                );
+                path.AddArc(
+                    r.X,
+                    r.Bottom - d,
+                    d,
+                    d,
+                    90,
+                    90
+                );
 
                 path.CloseFigure();
 
@@ -709,9 +717,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =====================================================
-        // ELLIPSIS LABEL
-        // =====================================================
+       
 
         private sealed class EllipsisLabel : Control
         {
@@ -755,9 +761,7 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =====================================================
-        // GOLD BUTTON
-        // =====================================================
+      
 
         private sealed class GoldButton : Control
         {
@@ -802,7 +806,7 @@ namespace QuanLiCuaHangHoa.GUI
             {
                 base.OnMouseDown(e);
 
-                if (e.Button == MouseButtons.Left)
+                if (e.Button == MouseButtons.Left && Enabled)
                 {
                     _down = true;
                     Focus();
@@ -816,6 +820,7 @@ namespace QuanLiCuaHangHoa.GUI
 
                 bool shouldClick =
                     _down &&
+                    Enabled &&
                     ClientRectangle.Contains(e.Location) &&
                     e.Button == MouseButtons.Left;
 
@@ -871,7 +876,8 @@ namespace QuanLiCuaHangHoa.GUI
                 if (e.KeyCode == Keys.Space ||
                     e.KeyCode == Keys.Enter)
                 {
-                    bool click = _down;
+                    bool click = _down && Enabled;
+
                     _down = false;
                     Invalidate();
 
@@ -896,10 +902,13 @@ namespace QuanLiCuaHangHoa.GUI
                     : _down
                         ? Style.ButtonDown
                         : _hot
-                            ? ControlPaint.Dark(AppTheme.MenuActiveBg, 0.08f)
+                            ? ControlPaint.Dark(
+                                AppTheme.MenuActiveBg,
+                                0.08f
+                            )
                             : AppTheme.MenuActiveBg;
 
-                var rect = new RectangleF(
+                RectangleF rect = new(
                     0.5f,
                     0.5f,
                     Width - 1.5f,
@@ -907,8 +916,11 @@ namespace QuanLiCuaHangHoa.GUI
                 );
 
                 using (GraphicsPath path =
-                    Style.RoundedRect(rect, rect.Height / 2f))
-                using (var brush = new SolidBrush(fill))
+                    Style.RoundedRect(
+                        rect,
+                        rect.Height / 2f
+                    ))
+                using (SolidBrush brush = new(fill))
                 {
                     g.FillPath(brush, path);
                 }
@@ -917,12 +929,18 @@ namespace QuanLiCuaHangHoa.GUI
                 {
                     using GraphicsPath path =
                         Style.RoundedRect(
-                            RectangleF.Inflate(rect, -2.5f, -2.5f),
+                            RectangleF.Inflate(
+                                rect,
+                                -2.5f,
+                                -2.5f
+                            ),
                             (rect.Height - 5f) / 2f
                         );
 
-                    using var pen = new Pen(
-                        Color.FromArgb(200, 255, 255, 255),
+                    using Pen pen = new(
+                        Color.FromArgb(
+                            200, 255, 255, 255
+                        ),
                         1f
                     )
                     {
@@ -947,19 +965,12 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =====================================================
-        // ROUNDED TEXT BOX
-        // =====================================================
 
         private sealed class RoundedTextBox : Control
         {
-            private readonly TextBox _box = new()
-            {
-                BorderStyle = BorderStyle.None,
-                Font = Style.Field,
-                ForeColor = AppTheme.TextDark,
-                BackColor = Style.FieldFill
-            };
+            // Không khởi tạo TextBox tại khai báo field.
+            // OnLayout có thể chạy trước constructor của class này.
+            private TextBox _box = null!;
 
             private bool _readOnly;
 
@@ -976,6 +987,17 @@ namespace QuanLiCuaHangHoa.GUI
 
                 BackColor = Color.Transparent;
                 TabStop = false;
+
+                _box = new TextBox
+                {
+                    BorderStyle = BorderStyle.None,
+                    Font = Style.Field,
+                    ForeColor = AppTheme.TextDark,
+                    BackColor = Style.FieldFill,
+                    AutoSize = false,
+                    Multiline = false,
+                    TabStop = true
+                };
 
                 Controls.Add(_box);
 
@@ -999,28 +1021,57 @@ namespace QuanLiCuaHangHoa.GUI
                         EventArgs.Empty
                     );
                 };
+
+                PerformLayout();
             }
 
             public event EventHandler? EnterPressed;
 
+            // =================================================
+            // TEXT
+            // =================================================
+
             [System.Diagnostics.CodeAnalysis.AllowNull]
             public override string Text
             {
-                get => _box.Text;
-                set => _box.Text = value ?? "";
+                get => _box?.Text ?? string.Empty;
+
+                set
+                {
+                    if (_box != null)
+                        _box.Text = value ?? string.Empty;
+                }
             }
 
             public int MaxLength
             {
-                get => _box.MaxLength;
-                set => _box.MaxLength = value;
+                get => _box?.MaxLength ?? 32767;
+
+                set
+                {
+                    if (_box != null)
+                        _box.MaxLength = Math.Max(0, value);
+                }
             }
+
+            // =================================================
+            // PASSWORD
+            // =================================================
 
             public bool IsPassword
             {
-                get => _box.UseSystemPasswordChar;
-                set => _box.UseSystemPasswordChar = value;
+                get => _box?.UseSystemPasswordChar ?? false;
+
+                set
+                {
+                    if (_box != null)
+                        _box.UseSystemPasswordChar = value;
+                }
             }
+
+            // =================================================
+            // READ ONLY
+            // =================================================
 
             public bool IsReadOnly
             {
@@ -1030,11 +1081,13 @@ namespace QuanLiCuaHangHoa.GUI
                 {
                     _readOnly = value;
 
+                    if (_box == null)
+                        return;
+
                     _box.ReadOnly = value;
                     _box.TabStop = !value;
 
-                    _box.BackColor =
-                        value
+                    _box.BackColor = value
                         ? Style.FieldReadOnly
                         : Style.FieldFill;
 
@@ -1046,37 +1099,90 @@ namespace QuanLiCuaHangHoa.GUI
                 }
             }
 
+            // =================================================
+            // FOCUS
+            // =================================================
+
             public void FocusAndSelect()
             {
+                if (_box == null ||
+                    _box.IsDisposed ||
+                    !_box.Enabled ||
+                    _readOnly)
+                    return;
+
                 _box.Focus();
                 _box.SelectAll();
             }
+
+            // =================================================
+            // LAYOUT - FIX NULLREFERENCE
+            // =================================================
 
             protected override void OnLayout(LayoutEventArgs e)
             {
                 base.OnLayout(e);
 
+                // Chặn trường hợp OnLayout được gọi
+                // trước khi _box được khởi tạo.
+                if (_box == null || _box.IsDisposed)
+                    return;
+
                 int pad = LogicalToDeviceUnits(12);
 
-                _box.Width = Math.Max(
+                int availableWidth = Math.Max(
                     10,
-                    Width - 2 * pad
+                    ClientSize.Width - 2 * pad
                 );
 
-                _box.Location = new Point(
+                int textHeight = _box.PreferredHeight;
+
+                int y = Math.Max(
+                    0,
+                    (ClientSize.Height - textHeight) / 2
+                );
+
+                _box.SetBounds(
                     pad,
-                    Math.Max(0, (Height - _box.Height) / 2)
+                    y,
+                    availableWidth,
+                    textHeight
                 );
             }
+
 
             protected override void OnMouseDown(MouseEventArgs e)
             {
                 base.OnMouseDown(e);
 
-                if (!_readOnly)
+                if (!_readOnly && _box != null)
                     _box.Focus();
             }
 
+            protected override void OnFontChanged(EventArgs e)
+            {
+                base.OnFontChanged(e);
+
+                if (_box != null)
+                {
+                    _box.Font = Font ?? Style.Field;
+                    PerformLayout();
+                }
+            }
+
+       
+            protected override void OnEnabledChanged(EventArgs e)
+            {
+                base.OnEnabledChanged(e);
+
+                if (_box != null)
+                {
+                    _box.Enabled = Enabled;
+                    Invalidate();
+                }
+            }
+
+        
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
@@ -1087,9 +1193,12 @@ namespace QuanLiCuaHangHoa.GUI
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                bool focused = _box.Focused && !_readOnly;
+                bool focused =
+                    _box != null &&
+                    _box.Focused &&
+                    !_readOnly;
 
-                var rect = new RectangleF(
+                RectangleF rect = new(
                     0.5f,
                     0.5f,
                     Width - 1.5f,
@@ -1101,28 +1210,39 @@ namespace QuanLiCuaHangHoa.GUI
                     LogicalToDeviceUnits(8)
                 );
 
-                using (var fill = new SolidBrush(
-                    _readOnly
+                Color fillColor = _readOnly
                     ? Style.FieldReadOnly
-                    : Style.FieldFill))
-                {
-                    g.FillPath(fill, path);
-                }
+                    : Style.FieldFill;
 
-                using var pen = new Pen(
+                using SolidBrush fill = new(fillColor);
+
+                g.FillPath(fill, path);
+
+                using Pen border = new(
                     focused
-                    ? AppTheme.MenuActiveBg
-                    : Style.FieldBorder,
+                        ? AppTheme.MenuActiveBg
+                        : Style.FieldBorder,
                     focused ? 1.6f : 1f
                 );
 
-                g.DrawPath(pen, path);
+                g.DrawPath(border, path);
+            }
+
+            // =================================================
+            // DISPOSE
+            // =================================================
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing && _box != null)
+                {
+                    _box.Dispose();
+                    _box = null!;
+                }
+
+                base.Dispose(disposing);
             }
         }
-
-        // =====================================================
-        // ROUNDED CARD
-        // =====================================================
 
         private sealed class RoundedCard : Panel
         {
@@ -1141,7 +1261,7 @@ namespace QuanLiCuaHangHoa.GUI
 
             protected override void OnPaintBackground(PaintEventArgs e)
             {
-                if (GradientBottom is not { } bottom ||
+                if (GradientBottom is not Color bottom ||
                     Width < 2 ||
                     Height < 2)
                 {
@@ -1149,7 +1269,7 @@ namespace QuanLiCuaHangHoa.GUI
                     return;
                 }
 
-                using var brush = new LinearGradientBrush(
+                using LinearGradientBrush brush = new(
                     ClientRectangle,
                     BackColor,
                     bottom,
@@ -1167,7 +1287,12 @@ namespace QuanLiCuaHangHoa.GUI
                 base.OnSizeChanged(e);
 
                 if (Width > 0 && Height > 0)
-                    AppTheme.ApplyRoundedRegion(this, Radius);
+                {
+                    AppTheme.ApplyRoundedRegion(
+                        this,
+                        Radius
+                    );
+                }
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -1180,7 +1305,7 @@ namespace QuanLiCuaHangHoa.GUI
                 e.Graphics.SmoothingMode =
                     SmoothingMode.AntiAlias;
 
-                using var pen = new Pen(
+                using Pen pen = new(
                     Style.CardBorder,
                     1.2F
                 );
@@ -1200,9 +1325,6 @@ namespace QuanLiCuaHangHoa.GUI
             }
         }
 
-        // =====================================================
-        // AVATAR PICTURE
-        // =====================================================
 
         private sealed class AvatarPicture : Control
         {
@@ -1232,6 +1354,8 @@ namespace QuanLiCuaHangHoa.GUI
                     if (ReferenceEquals(_image, value))
                         return;
 
+                    // AvatarPicture chịu trách nhiệm
+                    // giải phóng ảnh cũ.
                     _image?.Dispose();
 
                     _image = value;
@@ -1257,17 +1381,17 @@ namespace QuanLiCuaHangHoa.GUI
             {
                 base.OnPaint(e);
 
-                int pen = Math.Max(
+                int penWidth = Math.Max(
                     2,
                     LogicalToDeviceUnits(2)
                 );
 
-                int d = Math.Min(Width, Height) - pen;
+                int d = Math.Min(Width, Height) - penWidth;
 
                 if (d < 8)
                     return;
 
-                var rect = new Rectangle(
+                Rectangle rect = new(
                     (Width - d) / 2,
                     (Height - d) / 2,
                     d,
@@ -1283,7 +1407,8 @@ namespace QuanLiCuaHangHoa.GUI
                     {
                         _scaled ??= CoverScale(_image, d);
 
-                        using var brush = new TextureBrush(_scaled);
+                        using TextureBrush brush =
+                            new(_scaled);
 
                         brush.TranslateTransform(
                             rect.X,
@@ -1292,7 +1417,7 @@ namespace QuanLiCuaHangHoa.GUI
 
                         g.FillEllipse(brush, rect);
                     }
-                    catch (Exception)
+                    catch
                     {
                         DrawEmptyAvatar(g, rect);
                     }
@@ -1302,9 +1427,9 @@ namespace QuanLiCuaHangHoa.GUI
                     DrawEmptyAvatar(g, rect);
                 }
 
-                using var border = new Pen(
+                using Pen border = new(
                     AppTheme.MenuActiveBg,
-                    pen
+                    penWidth
                 );
 
                 g.DrawEllipse(border, rect);
@@ -1314,7 +1439,7 @@ namespace QuanLiCuaHangHoa.GUI
                 Graphics g,
                 Rectangle rect)
             {
-                using var empty = new SolidBrush(
+                using SolidBrush empty = new(
                     AppTheme.MenuInactiveBg
                 );
 
@@ -1325,7 +1450,7 @@ namespace QuanLiCuaHangHoa.GUI
                 Image source,
                 int d)
             {
-                var bitmap = new Bitmap(d, d);
+                Bitmap bitmap = new(d, d);
 
                 using Graphics g = Graphics.FromImage(bitmap);
 
@@ -1334,6 +1459,9 @@ namespace QuanLiCuaHangHoa.GUI
 
                 g.PixelOffsetMode =
                     PixelOffsetMode.HighQuality;
+
+                g.SmoothingMode =
+                    SmoothingMode.HighQuality;
 
                 float scale = Math.Max(
                     d / (float)source.Width,
@@ -1359,7 +1487,10 @@ namespace QuanLiCuaHangHoa.GUI
                 if (disposing)
                 {
                     _image?.Dispose();
+                    _image = null;
+
                     _scaled?.Dispose();
+                    _scaled = null;
                 }
 
                 base.Dispose(disposing);
