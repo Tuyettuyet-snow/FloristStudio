@@ -63,5 +63,10 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
             txtTenDM.Clear();
             LoadDanhSach();
         }
+
+        private void btnThem_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

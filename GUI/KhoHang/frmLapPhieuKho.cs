@@ -77,5 +77,10 @@ namespace QuanLiCuaHangHoa.GUI.KhoHang
                 SoLuong = x.SoLuong
             }).ToList();
         }
+
+        private void btnThemDong_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

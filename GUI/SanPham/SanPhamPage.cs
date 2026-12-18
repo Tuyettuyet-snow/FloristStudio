@@ -1,4 +1,15 @@
-﻿using FloristStudio.SharedUI.Design;
+﻿
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+
+using FloristStudio.SharedUI.Design;
 using QuanLiCuaHangHoa.BLL;
 using QuanLiCuaHangHoa.DAL;
 
@@ -7,230 +18,751 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
     public partial class SanPhamPage : BasePage
     {
         private readonly SanPhamBLL _bll = new();
+
         private bool _laThemMoi = true;
+        private bool _dangNapDanhMuc;
         private string _tenFileAnhHienTai = string.Empty;
+
+        private const int ChieuRongTheToiThieu = 215;
+        private const int LeThe = 8;
+
+        private static readonly string ThuMucAnh =
+            Path.Combine(AppContext.BaseDirectory,
+                "Resources", "Images");
+
+        private static readonly string ThuMucAnhSanPham =
+            Path.Combine(ThuMucAnh, "SanPham");
 
         public SanPhamPage()
         {
             InitializeComponent();
-            this.DoubleBuffered = true;
-            if (cboTrangThaiTon.Items.Count > 0) cboTrangThaiTon.SelectedIndex = 0;
 
+            DoubleBuffered = true;
+
+            flpSanPham.WrapContents = true;
+            flpSanPham.AutoScroll = true;
+            flpSanPham.FlowDirection = FlowDirection.LeftToRight;
+
+            GanSuKien();
+            TaoThuMucAnh();
             NapDanhMucComboBox();
             DatTrangThaiThemMoi();
             LoadDanhSachSanPham();
-            GanSuKien();
         }
+
+        // =====================================================
+        // SỰ KIỆN
+        // =====================================================
 
         private void GanSuKien()
         {
-            // Tự reload khi chuyển từ tab Kho hàng về để cập nhật SoLuongTon mới nhất
-            this.ParentChanged += (s, e) => { if (this.Parent != null) LoadDanhSachSanPham(); };
+            txtTimKiem.TextChanged += (s, e) =>
+                LoadDanhSachSanPham();
 
-            // TV3.2: Tìm kiếm và lọc tự động
-            txtTimKiem.TextChanged += (s, e) => LoadDanhSachSanPham();
-            cboDanhMuc.SelectedIndexChanged += (s, e) => LoadDanhSachSanPham();
-            cboTrangThaiTon.SelectedIndexChanged += (s, e) => LoadDanhSachSanPham();
+            cboDanhMuc.SelectedIndexChanged += (s, e) =>
+            {
+                if (!_dangNapDanhMuc)
+                    LoadDanhSachSanPham();
+            };
+
+            cboTrangThaiTon.SelectedIndexChanged += (s, e) =>
+                LoadDanhSachSanPham();
+
             btnLamMoi.Click += (s, e) =>
             {
                 txtTimKiem.Clear();
-                if (cboDanhMuc.Items.Count > 0) cboDanhMuc.SelectedIndex = 0;
-                if (cboTrangThaiTon.Items.Count > 0) cboTrangThaiTon.SelectedIndex = 0;
+
+                if (cboDanhMuc.Items.Count > 0)
+                    cboDanhMuc.SelectedIndex = 0;
+
+                if (cboTrangThaiTon.Items.Count > 0)
+                    cboTrangThaiTon.SelectedIndex = 0;
+
                 LoadDanhSachSanPham();
             };
 
-            // TV3.3: Quản lý danh mục và  Thêm / Lưu / Chọn ảnh
-            btnQuanLyDanhMuc.Click += (s, e) =>
+            btnThemMoi.Click += (s, e) =>
+                DatTrangThaiThemMoi();
+
+            btnQuanLyDanhMuc.Click += BtnQuanLyDanhMuc_Click;
+
+            btnHuy.Click += (s, e) =>
+                DatTrangThaiThemMoi();
+
+            btnChonAnh.Click += (s, e) =>
+                ChonVaCopyAnh();
+
+            btnXoaAnh.Click += (s, e) =>
+                XoaAnhPreview();
+
+            btnLuu.Click += (s, e) =>
+                LuuThongTinSanPham();
+
+            flpSanPham.Resize += (s, e) =>
+                CapNhatKichThuocTheSanPham();
+        }
+
+        // =====================================================
+        // QUẢN LÝ DANH MỤC
+        // =====================================================
+
+        private void BtnQuanLyDanhMuc_Click(
+            object? sender, EventArgs e)
+        {
+            try
             {
-                using var f = new frmDanhMuc();
-                f.ShowDialog();
+                using frmDanhMuc frm = new frmDanhMuc();
+
+                frm.StartPosition = FormStartPosition.CenterParent;
+                frm.ShowDialog(FindForm());
+
                 NapDanhMucComboBox();
                 LoadDanhSachSanPham();
-            };
-
-            btnThemMoi.Click += (s, e) => DatTrangThaiThemMoi();
-            btnHuy.Click += (s, e) => DatTrangThaiThemMoi();
-
-            btnChonAnh.Click += (s, e) => ChonVaCopyAnh();
-            btnXoaAnh.Click += (s, e) =>
+            }
+            catch (Exception ex)
             {
-                _tenFileAnhHienTai = string.Empty;
-                picPreview.Image?.Dispose();
-                picPreview.Image = null;
-            };
-
-            btnLuu.Click += (s, e) => LuuThongTinSanPham();
-        }
-
-        private void NapDanhMucComboBox()
-        {
-            var dsDM = _bll.LayTatCaDanhMuc();
-
-            // ComboBox lọc (thêm mục Tất cả ở đầu)
-            var dsLoc = new List<DanhMucDTO> { new DanhMucDTO { MaDM = 0, TenDM = "Danh mục: Tất cả" } };
-            dsLoc.AddRange(dsDM);
-            cboDanhMuc.DataSource = dsLoc;
-            cboDanhMuc.DisplayMember = "TenDM";
-            cboDanhMuc.ValueMember = "MaDM";
-
-            // ComboBox nhập liệu bên phải
-            cboDanhMucChiTiet.DataSource = dsDM.ToList();
-            cboDanhMucChiTiet.DisplayMember = "TenDM";
-            cboDanhMucChiTiet.ValueMember = "MaDM";
-        }
-
-        private void LoadDanhSachSanPham()
-        {
-            int maDM = cboDanhMuc.SelectedValue is int id ? id : 0;
-            string trangThai = cboTrangThaiTon.SelectedItem?.ToString() ?? "Tồn kho: Tất cả";
-
-            var ds = _bll.TimKiemVaLoc(txtTimKiem.Text, maDM, trangThai);
-            flpSanPham.Controls.Clear();
-
-            foreach (var sp in ds)
-            {
-                var card = new ucSanPhamCard();
-                card.lblMaVaDanhMuc.Text = $"SP{sp.MaSP:D2} - {sp.TenDM}";
-                card.lblTenSP.Text = sp.TenSP;
-                card.lblGiaNhap.Text = $"Nhập: {sp.GiaNhap:N0} đ";
-                card.lblGiaBan.Text = $"Bán: {sp.GiaBan:N0} đ";
-
-                // Hiển thị ảnh nếu có
-                HienThiAnhLenPictureBox(card.picAnhHoa, sp.HinhAnh);
-
-                // Tô màu nhãn tồn kho (Xanh / Vàng cam / Đỏ)
-                if (sp.SoLuongTon == 0)
-                {
-                    card.lblTonKho.Text = "Hết: 0";
-                    card.lblTonKho.BackColor = Color.FromArgb(255, 235, 238);
-                    card.lblTonKho.ForeColor = Color.FromArgb(198, 40, 40);
-                }
-                else if (sp.SoLuongTon <= sp.TonToiThieu)
-                {
-                    card.lblTonKho.Text = $"Tồn: {sp.SoLuongTon}";
-                    card.lblTonKho.BackColor = Color.FromArgb(254, 243, 199);
-                    card.lblTonKho.ForeColor = Color.FromArgb(217, 119, 6);
-                }
-                else
-                {
-                    card.lblTonKho.Text = $"Tồn: {sp.SoLuongTon}";
-                    card.lblTonKho.BackColor = Color.FromArgb(232, 245, 233);
-                    card.lblTonKho.ForeColor = Color.FromArgb(46, 125, 50);
-                }
-
-                // Sự kiện Sửa & Xóa trên từng thẻ
-                card.btnSua.Click += (s, e) => NapSanPhamLenFormChiTiet(sp);
-                card.btnXoa.Click += (s, e) =>
-                {
-                    if (MessageBox.Show($"Bạn có chắc muốn xóa '{sp.TenSP}'?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    {
-                        string err = _bll.XoaSanPham(sp.MaSP);
-                        if (!string.IsNullOrEmpty(err))
-                        {
-                            MessageBox.Show(err, "Không thể xóa", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-                        DatTrangThaiThemMoi();
-                        LoadDanhSachSanPham();
-                    }
-                };
-
-                flpSanPham.Controls.Add(card);
+                MessageBox.Show(
+                    "Không thể mở màn hình quản lý danh mục.\n"
+                    + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
-        private void DatTrangThaiThemMoi()
+        // =====================================================
+        // THƯ MỤC ẢNH
+        // =====================================================
+
+        private void TaoThuMucAnh()
         {
-            _laThemMoi = true;
-            _tenFileAnhHienTai = string.Empty;
-            lblChiTietTitle.Text = "Thêm sản phẩm mới";
-            txtMaSP.Text = "(Tự động tạo)";
-            txtTenSP.Clear();
-            if (cboDanhMucChiTiet.Items.Count > 0) cboDanhMucChiTiet.SelectedIndex = 0;
-            txtGiaNhap.Text = "0";
-            txtGiaBan.Clear();
-            txtSoLuongTon.Text = "0";
-            nudTonToiThieu.Value = 5;
-            picPreview.Image?.Dispose();
-            picPreview.Image = null;
+            try
+            {
+                Directory.CreateDirectory(ThuMucAnhSanPham);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Không thể tạo thư mục lưu ảnh.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
+
+        // =====================================================
+        // DANH MỤC
+        // =====================================================
+
+        private void NapDanhMucComboBox()
+        {
+            try
+            {
+                _dangNapDanhMuc = true;
+
+                var danhSach = _bll.LayTatCaDanhMuc().ToList();
+
+                var danhSachLoc = new List<DanhMucDTO>
+                {
+                    new DanhMucDTO
+                    {
+                        MaDM = 0,
+                        TenDM = "Danh mục: Tất cả"
+                    }
+                };
+
+                danhSachLoc.AddRange(danhSach);
+
+                cboDanhMuc.DataSource = null;
+                cboDanhMuc.DisplayMember = "TenDM";
+                cboDanhMuc.ValueMember = "MaDM";
+                cboDanhMuc.DataSource = danhSachLoc;
+
+                cboDanhMucChiTiet.DataSource = null;
+                cboDanhMucChiTiet.DisplayMember = "TenDM";
+                cboDanhMucChiTiet.ValueMember = "MaDM";
+                cboDanhMucChiTiet.DataSource = danhSach;
+
+                if (cboDanhMuc.Items.Count > 0)
+                    cboDanhMuc.SelectedIndex = 0;
+
+                if (cboDanhMucChiTiet.Items.Count > 0)
+                    cboDanhMucChiTiet.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Không thể tải danh mục sản phẩm.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+            finally
+            {
+                _dangNapDanhMuc = false;
+            }
+        }
+
+        private int LayMaDanhMucDangChon()
+        {
+            if (cboDanhMucChiTiet.SelectedValue == null)
+                return 0;
+
+            return int.TryParse(
+                cboDanhMucChiTiet.SelectedValue.ToString(),
+                out int maDM
+            ) ? maDM : 0;
+        }
+
+        // =====================================================
+        // DANH SÁCH SẢN PHẨM
+        // =====================================================
+
+        private void LoadDanhSachSanPham()
+        {
+            if (IsDisposed || flpSanPham == null)
+                return;
+
+            flpSanPham.SuspendLayout();
+
+            try
+            {
+                int maDM = 0;
+
+                if (cboDanhMuc.SelectedValue != null)
+                {
+                    int.TryParse(
+                        cboDanhMuc.SelectedValue.ToString(),
+                        out maDM
+                    );
+                }
+
+                string tuKhoa = txtTimKiem.Text.Trim();
+
+                string trangThai =
+                    cboTrangThaiTon.SelectedItem?.ToString()
+                    ?? "Tồn kho: Tất cả";
+
+                var danhSach = _bll.TimKiemVaLoc(
+                    tuKhoa,
+                    maDM,
+                    trangThai
+                );
+
+                XoaToanBoTheSanPham();
+
+                foreach (var sp in danhSach)
+                {
+                    flpSanPham.Controls.Add(TaoTheSanPham(sp));
+                }
+
+                CapNhatKichThuocTheSanPham();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Không thể tải danh sách sản phẩm.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+            finally
+            {
+                flpSanPham.ResumeLayout(true);
+            }
+        }
+
+        private void XoaToanBoTheSanPham()
+        {
+            foreach (Control control in
+                flpSanPham.Controls.Cast<Control>().ToArray())
+            {
+                flpSanPham.Controls.Remove(control);
+                control.Dispose();
+            }
+        }
+
+        // =====================================================
+        // THẺ SẢN PHẨM
+        // =====================================================
+
+        private ucSanPhamCard TaoTheSanPham(SanPhamDTO sp)
+        {
+            ucSanPhamCard card = new ucSanPhamCard
+            {
+                Margin = new Padding(LeThe),
+                Width = ChieuRongTheToiThieu
+            };
+
+            card.lblMaVaDanhMuc.Text =
+                $"SP{sp.MaSP:D2} - {sp.TenDM}";
+
+            card.lblTenSP.Text = sp.TenSP;
+            card.lblGiaNhap.Text = $"Nhập: {sp.GiaNhap:N0} đ";
+            card.lblGiaBan.Text = $"Bán: {sp.GiaBan:N0} đ";
+
+            HienThiAnhLenPictureBox(card.picAnhHoa, sp.HinhAnh);
+
+            if (sp.SoLuongTon <= 0)
+            {
+                card.lblTonKho.Text = "Hết: 0";
+                card.lblTonKho.ForeColor =
+                    Color.FromArgb(210, 65, 65);
+            }
+            else if (sp.SoLuongTon <= sp.TonToiThieu)
+            {
+                card.lblTonKho.Text =
+                    $"Sắp hết: {sp.SoLuongTon}";
+
+                card.lblTonKho.ForeColor =
+                    Color.FromArgb(210, 145, 45);
+            }
+            else
+            {
+                card.lblTonKho.Text =
+                    $"Còn: {sp.SoLuongTon}";
+
+                card.lblTonKho.ForeColor =
+                    Color.FromArgb(65, 145, 85);
+            }
+
+            card.btnSua.Click += (s, e) =>
+                NapSanPhamLenFormChiTiet(sp);
+
+            card.btnXoa.Click += (s, e) =>
+                XoaSanPham(sp);
+
+            return card;
+        }
+
+        // =====================================================
+        // TỰ ĐỘNG CHIA CỘT SẢN PHẨM
+        // =====================================================
+
+        private void CapNhatKichThuocTheSanPham()
+        {
+            if (flpSanPham == null ||
+                flpSanPham.ClientSize.Width <= 0)
+                return;
+
+            int availableWidth =
+                flpSanPham.ClientSize.Width
+                - flpSanPham.Padding.Horizontal
+                - SystemInformation.VerticalScrollBarWidth;
+
+            int widthPerColumn =
+                ChieuRongTheToiThieu + LeThe * 2;
+
+            int soCot = Math.Max(
+                1,
+                (availableWidth + LeThe * 2) / widthPerColumn
+            );
+
+            int chieuRongThe = Math.Max(
+                ChieuRongTheToiThieu,
+                (availableWidth / soCot) - LeThe * 2
+            );
+
+            foreach (Control control in flpSanPham.Controls)
+            {
+                if (control is ucSanPhamCard card)
+                    card.Width = chieuRongThe;
+            }
+        }
+
+        // =====================================================
+        // XÓA SẢN PHẨM
+        // =====================================================
+
+        private void XoaSanPham(SanPhamDTO sp)
+        {
+            DialogResult xacNhan = MessageBox.Show(
+                $"Bạn có chắc muốn xóa sản phẩm \"{sp.TenSP}\" không?",
+                "Xác nhận xóa",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (xacNhan != DialogResult.Yes)
+                return;
+
+            try
+            {
+                string? ketQua = _bll.XoaSanPham(sp.MaSP);
+
+                if (!string.IsNullOrWhiteSpace(ketQua))
+                {
+                    MessageBox.Show(
+                        ketQua,
+                        "Không thể xóa",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                MessageBox.Show(
+                    "Xóa sản phẩm thành công!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+
+                DatTrangThaiThemMoi();
+                LoadDanhSachSanPham();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Không thể xóa sản phẩm.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        // =====================================================
+        // HIỂN THỊ CHI TIẾT
+        // =====================================================
 
         private void NapSanPhamLenFormChiTiet(SanPhamDTO sp)
         {
             _laThemMoi = false;
-            _tenFileAnhHienTai = sp.HinhAnh;
-            lblChiTietTitle.Text = $"Sửa sản phẩm: SP{sp.MaSP:D2}";
+
+            lblChiTietTitle.Text = "Cập nhật sản phẩm";
+
             txtMaSP.Text = sp.MaSP.ToString();
             txtTenSP.Text = sp.TenSP;
-            cboDanhMucChiTiet.SelectedValue = sp.MaDM;
-            txtGiaNhap.Text = sp.GiaNhap.ToString("0");
-            txtGiaBan.Text = sp.GiaBan.ToString("0");
+
+            txtGiaNhap.Text =
+                sp.GiaNhap.ToString(CultureInfo.CurrentCulture);
+
+            txtGiaBan.Text =
+                sp.GiaBan.ToString(CultureInfo.CurrentCulture);
+
             txtSoLuongTon.Text = sp.SoLuongTon.ToString();
-            nudTonToiThieu.Value = sp.TonToiThieu;
-            HienThiAnhLenPictureBox(picPreview, sp.HinhAnh);
+
+            nudTonToiThieu.Value = Math.Max(
+                nudTonToiThieu.Minimum,
+                Math.Min(
+                    nudTonToiThieu.Maximum,
+                    (decimal)sp.TonToiThieu
+                )
+            );
+
+            if (sp.MaDM > 0)
+                cboDanhMucChiTiet.SelectedValue = sp.MaDM;
+
+            _tenFileAnhHienTai = sp.HinhAnh ?? string.Empty;
+
+            HienThiAnhLenPictureBox(
+                picPreview,
+                _tenFileAnhHienTai
+            );
         }
+
+        // =====================================================
+        // THÊM MỚI / HỦY
+        // =====================================================
+
+        private void DatTrangThaiThemMoi()
+        {
+            _laThemMoi = true;
+
+            lblChiTietTitle.Text = "Thêm sản phẩm mới";
+
+            txtMaSP.Clear();
+            txtTenSP.Clear();
+            txtGiaNhap.Clear();
+            txtGiaBan.Clear();
+
+            txtSoLuongTon.Text = "0";
+
+            if (cboDanhMucChiTiet.Items.Count > 0)
+                cboDanhMucChiTiet.SelectedIndex = 0;
+
+            nudTonToiThieu.Value = Math.Min(
+                nudTonToiThieu.Maximum,
+                Math.Max(nudTonToiThieu.Minimum, 5)
+            );
+
+            _tenFileAnhHienTai = string.Empty;
+            GiaiPhongAnh(picPreview);
+
+            if (txtTenSP.CanFocus)
+                txtTenSP.Focus();
+        }
+
+        // =====================================================
+        // CHỌN ẢNH
+        // =====================================================
 
         private void ChonVaCopyAnh()
         {
-            using var ofd = new OpenFileDialog { Filter = "Hình ảnh (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png" };
-            if (ofd.ShowDialog() == DialogResult.OK)
+            using OpenFileDialog dialog = new OpenFileDialog
             {
-                string thuMucAnh = Path.Combine(AppContext.BaseDirectory, "Resources", "Images", "SanPham");
-                Directory.CreateDirectory(thuMucAnh);
+                Title = "Chọn ảnh sản phẩm",
+                Filter =
+                    "Ảnh (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",
+                Multiselect = false
+            };
 
-                string tenFileMoi = $"{DateTime.Now:yyyyMMddHHmmss}_{Path.GetFileName(ofd.FileName)}";
-                string duongDanDich = Path.Combine(thuMucAnh, tenFileMoi);
-                File.Copy(ofd.FileName, duongDanDich, true);
+            if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                return;
 
-                _tenFileAnhHienTai = Path.Combine("SanPham", tenFileMoi);
-                HienThiAnhLenPictureBox(picPreview, _tenFileAnhHienTai);
+            try
+            {
+                Directory.CreateDirectory(ThuMucAnhSanPham);
+
+                string tenFileMoi =
+                    DateTime.Now.ToString("yyyyMMddHHmmssfff")
+                    + Path.GetExtension(dialog.FileName);
+
+                string duongDanDich = Path.Combine(
+                    ThuMucAnhSanPham,
+                    tenFileMoi
+                );
+
+                File.Copy(dialog.FileName, duongDanDich, true);
+
+                _tenFileAnhHienTai = Path.Combine(
+                    "SanPham",
+                    tenFileMoi
+                );
+
+                HienThiAnhLenPictureBox(
+                    picPreview,
+                    _tenFileAnhHienTai
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Không thể chọn hoặc sao chép ảnh.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
-        private void HienThiAnhLenPictureBox(PictureBox pic, string tenFile)
+        private void XoaAnhPreview()
         {
-            pic.Image?.Dispose();
-            pic.Image = null;
-            if (string.IsNullOrWhiteSpace(tenFile)) return;
+            _tenFileAnhHienTai = string.Empty;
+            GiaiPhongAnh(picPreview);
+        }
 
-            string fullPath = Path.Combine(AppContext.BaseDirectory, "Resources", "Images", tenFile);
-            if (File.Exists(fullPath))
+        // =====================================================
+        // HIỂN THỊ ẢNH
+        // =====================================================
+
+        private void HienThiAnhLenPictureBox(
+            PictureBox pictureBox,
+            string? tenFile)
+        {
+            GiaiPhongAnh(pictureBox);
+
+            if (string.IsNullOrWhiteSpace(tenFile))
+                return;
+
+            try
             {
-                using var ms = new MemoryStream(File.ReadAllBytes(fullPath));
-                pic.Image = Image.FromStream(ms);
+                string duongDan = Path.Combine(
+                    ThuMucAnh,
+                    tenFile
+                );
+
+                if (!File.Exists(duongDan))
+                    return;
+
+                using FileStream stream = new FileStream(
+                    duongDan,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite
+                );
+
+                using Image image = Image.FromStream(stream);
+
+                pictureBox.Image = new Bitmap(image);
+            }
+            catch
+            {
+                pictureBox.Image = null;
             }
         }
+
+        private void GiaiPhongAnh(PictureBox pictureBox)
+        {
+            if (pictureBox.Image == null)
+                return;
+
+            Image anhCu = pictureBox.Image;
+            pictureBox.Image = null;
+            anhCu.Dispose();
+        }
+
+        // =====================================================
+        // LƯU SẢN PHẨM
+        // =====================================================
 
         private void LuuThongTinSanPham()
         {
-            if (!decimal.TryParse(txtGiaNhap.Text.Trim(), out decimal giaNhap)) giaNhap = 0;
-            if (!decimal.TryParse(txtGiaBan.Text.Trim(), out decimal giaBan))
+            try
             {
-                MessageBox.Show("Giá bán phải là số hợp lệ!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                string tenSP = txtTenSP.Text.Trim();
+
+                if (string.IsNullOrWhiteSpace(tenSP))
+                {
+                    MessageBox.Show(
+                        "Vui lòng nhập tên sản phẩm!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    txtTenSP.Focus();
+                    return;
+                }
+
+                int maDM = LayMaDanhMucDangChon();
+
+                if (maDM <= 0)
+                {
+                    MessageBox.Show(
+                        "Vui lòng chọn danh mục sản phẩm!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    cboDanhMucChiTiet.Focus();
+                    return;
+                }
+
+                if (!decimal.TryParse(
+                    txtGiaNhap.Text.Trim(),
+                    NumberStyles.Number,
+                    CultureInfo.CurrentCulture,
+                    out decimal giaNhap
+                ) || giaNhap < 0)
+                {
+                    MessageBox.Show(
+                        "Giá nhập không hợp lệ!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    txtGiaNhap.Focus();
+                    return;
+                }
+
+                if (!decimal.TryParse(
+                    txtGiaBan.Text.Trim(),
+                    NumberStyles.Number,
+                    CultureInfo.CurrentCulture,
+                    out decimal giaBan
+                ) || giaBan <= 0)
+                {
+                    MessageBox.Show(
+                        "Giá bán phải lớn hơn 0!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    txtGiaBan.Focus();
+                    return;
+                }
+
+                if (giaBan < giaNhap)
+                {
+                    DialogResult xacNhan = MessageBox.Show(
+                        "Giá bán thấp hơn giá nhập. Bạn có muốn tiếp tục?",
+                        "Xác nhận",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question
+                    );
+
+                    if (xacNhan != DialogResult.Yes)
+                        return;
+                }
+
+                int maSP = 0;
+
+                if (!_laThemMoi &&
+                    !int.TryParse(txtMaSP.Text, out maSP))
+                {
+                    MessageBox.Show(
+                        "Mã sản phẩm không hợp lệ!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                int soLuongTon = 0;
+                int.TryParse(txtSoLuongTon.Text, out soLuongTon);
+
+                SanPhamDTO sp = new SanPhamDTO
+                {
+                    MaSP = maSP,
+                    TenSP = tenSP,
+                    MaDM = maDM,
+                    GiaNhap = giaNhap,
+                    GiaBan = giaBan,
+                    SoLuongTon = soLuongTon,
+                    TonToiThieu = (int)nudTonToiThieu.Value,
+                    HinhAnh = _tenFileAnhHienTai
+                };
+
+                string? ketQua = _bll.LuuSanPham(
+                    sp,
+                    _laThemMoi
+                );
+
+                if (!string.IsNullOrWhiteSpace(ketQua))
+                {
+                    MessageBox.Show(
+                        ketQua,
+                        "Không thể lưu",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                MessageBox.Show(
+                    _laThemMoi
+                        ? "Thêm sản phẩm thành công!"
+                        : "Cập nhật sản phẩm thành công!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+
+                DatTrangThaiThemMoi();
+                LoadDanhSachSanPham();
             }
-
-            var sp = new SanPhamDTO
+            catch (Exception ex)
             {
-                MaSP = _laThemMoi ? 0 : int.Parse(txtMaSP.Text),
-                TenSP = txtTenSP.Text.Trim(),
-                MaDM = cboDanhMucChiTiet.SelectedValue is int id ? id : 0,
-                GiaNhap = giaNhap,
-                GiaBan = giaBan,
-                TonToiThieu = (int)nudTonToiThieu.Value,
-                HinhAnh = _tenFileAnhHienTai
-            };
-
-            string err = _bll.LuuSanPham(sp, _laThemMoi);
-            if (!string.IsNullOrEmpty(err))
-            {
-                MessageBox.Show(err, "Kiểm tra dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                MessageBox.Show(
+                    "Có lỗi khi lưu sản phẩm.\n" + ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
-
-            MessageBox.Show(_laThemMoi ? "Thêm sản phẩm thành công!" : "Cập nhật sản phẩm thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            DatTrangThaiThemMoi();
-            LoadDanhSachSanPham();
         }
     }
 }

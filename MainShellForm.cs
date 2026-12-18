@@ -29,6 +29,7 @@ namespace FloristStudio.SharedUI
             RegisterPage(MenuPageKey.DonHang, () => new UcTaoDon());
             RegisterPage(MenuPageKey.KhachHang, () => new UcKhachHang());
 
+
             // Đăng ký 2 màn hình của Giang vào khung điều hướng chung
             RegisterPage(MenuPageKey.SanPham, () => new SanPhamPage());
             RegisterPage(MenuPageKey.KhoHang, () => new KhoHangPage());

@@ -1,8 +1,13 @@
-﻿namespace QuanLiCuaHangHoa.GUI.SanPham
+﻿
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace QuanLiCuaHangHoa.GUI.SanPham
 {
     partial class ucSanPhamCard
     {
         private System.ComponentModel.IContainer components = null;
+
         public PictureBox picAnhHoa;
         public Label lblMaVaDanhMuc;
         public Label lblTonKho;
@@ -12,14 +17,33 @@
         public Button btnSua;
         public Button btnXoa;
 
+        private TableLayoutPanel layoutCard;
+        private TableLayoutPanel layoutThongTin;
+        private Panel pnlThongTin;
+        private Panel pnlNut;
+        private FlowLayoutPanel layoutNut;
+
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && components != null)
+                components.Dispose();
+
+            if (disposing)
+                picAnhHoa?.Image?.Dispose();
+
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+
+            layoutCard = new TableLayoutPanel();
+            layoutThongTin = new TableLayoutPanel();
+            pnlThongTin = new Panel();
+            pnlNut = new Panel();
+            layoutNut = new FlowLayoutPanel();
+
             picAnhHoa = new PictureBox();
             lblMaVaDanhMuc = new Label();
             lblTonKho = new Label();
@@ -28,101 +52,171 @@
             lblGiaBan = new Label();
             btnSua = new Button();
             btnXoa = new Button();
+
             ((System.ComponentModel.ISupportInitialize)picAnhHoa).BeginInit();
             SuspendLayout();
 
-            // picAnhHoa
-            picAnhHoa.BackColor = Color.FromArgb(234, 228, 220);
-            picAnhHoa.Location = new Point(10, 10);
-            picAnhHoa.Name = "picAnhHoa";
-            picAnhHoa.Size = new Size(195, 145);
-            picAnhHoa.SizeMode = PictureBoxSizeMode.Zoom;
-            picAnhHoa.TabStop = false;
+            // CARD
+            BackColor = Color.White;
+            BorderStyle = BorderStyle.FixedSingle;
+            Margin = new Padding(8);
+            MinimumSize = new Size(210, 310);
+            Size = new Size(245, 350);
+            Name = "ucSanPhamCard";
 
-            // lblMaVaDanhMuc
-            lblMaVaDanhMuc.AutoSize = true;
+            // BỐ CỤC CHÍNH
+            layoutCard.Dock = DockStyle.Fill;
+            layoutCard.BackColor = Color.White;
+            layoutCard.Padding = new Padding(10);
+            layoutCard.ColumnCount = 1;
+            layoutCard.RowCount = 3;
+
+            layoutCard.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 100F));
+
+            layoutCard.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 52F));
+
+            layoutCard.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 35F));
+
+            layoutCard.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 13F));
+
+            // ẢNH SẢN PHẨM
+            picAnhHoa.Dock = DockStyle.Fill;
+            picAnhHoa.BackColor = Color.FromArgb(234, 228, 220);
+            picAnhHoa.SizeMode = PictureBoxSizeMode.Zoom;
+            picAnhHoa.Margin = new Padding(0, 0, 0, 8);
+            picAnhHoa.TabStop = false;
+            picAnhHoa.Name = "picAnhHoa";
+
+            // VÙNG THÔNG TIN
+            layoutThongTin.Dock = DockStyle.Fill;
+            layoutThongTin.ColumnCount = 1;
+            layoutThongTin.RowCount = 4;
+            layoutThongTin.Margin = new Padding(0);
+
+            layoutThongTin.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 100F));
+
+            layoutThongTin.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 25F));
+
+            layoutThongTin.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, 30F));
+
+            layoutThongTin.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 50F));
+
+            layoutThongTin.RowStyles.Add(
+                new RowStyle(SizeType.Percent, 50F));
+
+            // DÒNG MÃ + TỒN KHO
+            pnlThongTin.Dock = DockStyle.Fill;
+            pnlThongTin.Margin = new Padding(0);
+
+            lblMaVaDanhMuc.Dock = DockStyle.Fill;
             lblMaVaDanhMuc.Font = new Font("Segoe UI", 8F);
             lblMaVaDanhMuc.ForeColor = Color.FromArgb(110, 102, 95);
-            lblMaVaDanhMuc.Location = new Point(10, 163);
-            lblMaVaDanhMuc.Name = "lblMaVaDanhMuc";
+            lblMaVaDanhMuc.AutoEllipsis = true;
             lblMaVaDanhMuc.Text = "SP01 - Hoa bó";
+            lblMaVaDanhMuc.TextAlign = ContentAlignment.MiddleLeft;
 
-            // lblTonKho
+            lblTonKho.Anchor =
+                AnchorStyles.Top | AnchorStyles.Right;
+            lblTonKho.Size = new Size(76, 22);
+            lblTonKho.Location = new Point(140, 1);
             lblTonKho.BackColor = Color.FromArgb(232, 245, 233);
-            lblTonKho.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             lblTonKho.ForeColor = Color.FromArgb(46, 125, 50);
-            lblTonKho.Location = new Point(135, 160);
-            lblTonKho.Name = "lblTonKho";
-            lblTonKho.Size = new Size(70, 21);
+            lblTonKho.Font = new Font(
+                "Segoe UI", 8F, FontStyle.Bold);
             lblTonKho.Text = "Tồn: 14";
             lblTonKho.TextAlign = ContentAlignment.MiddleCenter;
 
-            // lblTenSP
-            lblTenSP.AutoEllipsis = true;
-            lblTenSP.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblTenSP.ForeColor = Color.FromArgb(35, 31, 30);
-            lblTenSP.Location = new Point(10, 185);
-            lblTenSP.Name = "lblTenSP";
-            lblTenSP.Size = new Size(195, 22);
-            lblTenSP.Text = "Bó Hoa Hồng Đỏ";
+            pnlThongTin.Controls.Add(lblMaVaDanhMuc);
+            pnlThongTin.Controls.Add(lblTonKho);
 
-            // lblGiaNhap
-            lblGiaNhap.AutoSize = true;
+            // TÊN SẢN PHẨM
+            lblTenSP.Dock = DockStyle.Fill;
+            lblTenSP.Font = new Font(
+                "Segoe UI", 10F, FontStyle.Bold);
+            lblTenSP.ForeColor = Color.FromArgb(35, 31, 30);
+            lblTenSP.AutoEllipsis = true;
+            lblTenSP.Text = "Bó Hoa Hồng Đỏ";
+            lblTenSP.TextAlign = ContentAlignment.MiddleLeft;
+
+            // GIÁ NHẬP
+            lblGiaNhap.Dock = DockStyle.Fill;
             lblGiaNhap.Font = new Font("Segoe UI", 8.5F);
             lblGiaNhap.ForeColor = Color.FromArgb(110, 102, 95);
-            lblGiaNhap.Location = new Point(10, 208);
-            lblGiaNhap.Name = "lblGiaNhap";
             lblGiaNhap.Text = "Nhập: 140.000 đ";
+            lblGiaNhap.TextAlign = ContentAlignment.MiddleLeft;
 
-            // lblGiaBan
-            lblGiaBan.AutoSize = true;
-            lblGiaBan.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            // GIÁ BÁN
+            lblGiaBan.Dock = DockStyle.Fill;
+            lblGiaBan.Font = new Font(
+                "Segoe UI", 9.5F, FontStyle.Bold);
             lblGiaBan.ForeColor = Color.FromArgb(156, 115, 43);
-            lblGiaBan.Location = new Point(10, 227);
-            lblGiaBan.Name = "lblGiaBan";
             lblGiaBan.Text = "Bán: 250.000 đ";
+            lblGiaBan.TextAlign = ContentAlignment.MiddleLeft;
 
-            // btnSua
-            btnSua.BackColor = Color.FromArgb(239, 226, 200);
-            btnSua.FlatAppearance.BorderSize = 0;
-            btnSua.FlatStyle = FlatStyle.Flat;
-            btnSua.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSua.ForeColor = Color.FromArgb(35, 31, 30);
-            btnSua.Location = new Point(10, 252);
-            btnSua.Name = "btnSua";
-            btnSua.Size = new Size(93, 27);
+            layoutThongTin.Controls.Add(pnlThongTin, 0, 0);
+            layoutThongTin.Controls.Add(lblTenSP, 0, 1);
+            layoutThongTin.Controls.Add(lblGiaNhap, 0, 2);
+            layoutThongTin.Controls.Add(lblGiaBan, 0, 3);
+
+            // KHU VỰC NÚT
+            pnlNut.Dock = DockStyle.Fill;
+            pnlNut.Margin = new Padding(0, 5, 0, 0);
+
+            layoutNut.Dock = DockStyle.Fill;
+            layoutNut.FlowDirection = FlowDirection.LeftToRight;
+            layoutNut.WrapContents = false;
+            layoutNut.Margin = new Padding(0);
+            layoutNut.Padding = new Padding(0);
+
             btnSua.Text = "Sửa";
-            btnSua.UseVisualStyleBackColor = false;
+            btnSua.Height = 34;
+            btnSua.Width = 95;
+            btnSua.Margin = new Padding(0, 0, 8, 0);
+            btnSua.BackColor = Color.White;
+            btnSua.ForeColor = Color.FromArgb(35, 31, 30);
+            btnSua.FlatStyle = FlatStyle.Flat;
+            btnSua.FlatAppearance.BorderColor =
+                Color.FromArgb(118, 158, 102);
+            btnSua.FlatAppearance.BorderSize = 1;
+            btnSua.Font = new Font(
+                "Segoe UI", 8.5F, FontStyle.Bold);
+            btnSua.Cursor = Cursors.Hand;
+            btnSua.Name = "btnSua";
 
-            // btnXoa
-            btnXoa.BackColor = Color.FromArgb(198, 40, 40);
-            btnXoa.FlatAppearance.BorderSize = 0;
-            btnXoa.FlatStyle = FlatStyle.Flat;
-            btnXoa.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnXoa.ForeColor = Color.White;
-            btnXoa.Location = new Point(112, 252);
-            btnXoa.Name = "btnXoa";
-            btnXoa.Size = new Size(93, 27);
             btnXoa.Text = "Xóa";
-            btnXoa.UseVisualStyleBackColor = false;
+            btnXoa.Height = 34;
+            btnXoa.Width = 95;
+            btnXoa.Margin = new Padding(0);
+            btnXoa.BackColor = Color.FromArgb(228, 134, 128);
+            btnXoa.ForeColor = Color.White;
+            btnXoa.FlatStyle = FlatStyle.Flat;
+            btnXoa.FlatAppearance.BorderSize = 0;
+            btnXoa.Font = new Font(
+                "Segoe UI", 8.5F, FontStyle.Bold);
+            btnXoa.Cursor = Cursors.Hand;
+            btnXoa.Name = "btnXoa";
 
-            // ucSanPhamCard
-            BackColor = Color.White;
-            BorderStyle = BorderStyle.FixedSingle;
-            Controls.Add(picAnhHoa);
-            Controls.Add(lblMaVaDanhMuc);
-            Controls.Add(lblTonKho);
-            Controls.Add(lblTenSP);
-            Controls.Add(lblGiaNhap);
-            Controls.Add(lblGiaBan);
-            Controls.Add(btnSua);
-            Controls.Add(btnXoa);
-            Margin = new Padding(8);
-            Name = "ucSanPhamCard";
-            Size = new Size(215, 288);
+            layoutNut.Controls.Add(btnSua);
+            layoutNut.Controls.Add(btnXoa);
+            pnlNut.Controls.Add(layoutNut);
+
+            // GHÉP CÁC VÙNG
+            layoutCard.Controls.Add(picAnhHoa, 0, 0);
+            layoutCard.Controls.Add(layoutThongTin, 0, 1);
+            layoutCard.Controls.Add(pnlNut, 0, 2);
+
+            Controls.Add(layoutCard);
+
             ((System.ComponentModel.ISupportInitialize)picAnhHoa).EndInit();
             ResumeLayout(false);
-            PerformLayout();
         }
     }
 }
