@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -109,9 +108,8 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
 
             SuspendLayout();
 
-            // =================================================
             // PAGE
-            // =================================================
+            
 
             Name = "SanPhamPage";
             BackColor = Color.FromArgb(248, 246, 241);
@@ -119,10 +117,8 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
             Size = new Size(1280, 720);
             AutoScaleMode = AutoScaleMode.Font;
 
-            // =================================================
             // TOP AREA
-            // =================================================
-
+          
             pnlTop.Dock = DockStyle.Top;
             pnlTop.Height = 112;
             pnlTop.Padding = new Padding(18, 8, 18, 8);
@@ -209,10 +205,8 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
             pnlHeader.Resize += (s, e) => CanChinhThanhCongCu();
             pnlFilter.Resize += (s, e) => CanChinhThanhCongCu();
 
-            // =================================================
             // DETAIL PANEL
-            // =================================================
-
+            
             pnlChiTiet.Dock = DockStyle.Right;
             pnlChiTiet.Width = 340;
             pnlChiTiet.MinimumSize = new Size(320, 0);
@@ -246,12 +240,12 @@ namespace QuanLiCuaHangHoa.GUI.SanPham
             btnXoaAnh.FlatAppearance.BorderColor = Color.Silver;
 
             // Labels
-            lblMaSP.Text = "Mã sản phẩm (Tự tăng)";
-            lblTenSP.Text = "Tên hoa / sản phẩm (*)";
-            lblDanhMuc.Text = "Danh mục (*)";
-            lblGiaNhap.Text = "Giá nhập (VNĐ)";
-            lblGiaBan.Text = "Giá bán (VNĐ) (*)";
-            lblSoLuongTon.Text = "Số lượng tồn (Kho cập nhật)";
+            lblMaSP.Text = "Mã sản phẩm ";
+            lblTenSP.Text = "Tên hoa / sản phẩm";
+            lblDanhMuc.Text = "Danh mục ";
+            lblGiaNhap.Text = "Giá nhập";
+            lblGiaBan.Text = "Giá bán ";
+            lblSoLuongTon.Text = "Số lượng tồn";
             lblTonToiThieu.Text = "Tồn tối thiểu cảnh báo";
 
             Label[] labels =

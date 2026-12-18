@@ -1,92 +1,199 @@
-﻿using System.Collections.Generic;
+﻿
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using QuanLiCuaHangHoa.GUI.KhachHang;
 
 namespace QuanLiCuaHangHoa.DAL
 {
     public class KhachHangDAL
     {
-        private readonly List<KhachHangItem> _danhSachKhach = new List<KhachHangItem>
+        // =========================================================
+        // 1. DỮ LIỆU KHÁCH HÀNG MẪU
+        // =========================================================
+
+        private static readonly List<KhachHangItem> _danhSachKhach = new()
         {
             new KhachHangItem
             {
                 MaKH = "0001",
                 HoTen = "Nguyễn Lan Anh",
                 SoDienThoai = "0987654321",
-                Hang = "VIP",
+                NgayTao = DateTime.Today.AddDays(-45),
                 SoDon = 3,
-                TongChiTieu = 10000000,
-                GhiChuDiaChi = "12 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội",
-                QuickNote = "Thích hoa tông pastel, giao buổi chiều",
-                LichSuMua = new List<LichSuMuaItem>
-                {
-                    new LichSuMuaItem { MaDon = "00001", NgayDat = "09/07/2022", SanPhamDaMua = "Bó Hồng Đỏ Ecuador", TongTien = 1300000, TrangThai = "Hoàn thành" },
-                    new LichSuMuaItem { MaDon = "00002", NgayDat = "09/07/2022", SanPhamDaMua = "Hộp Hoa Sinh Nhật", TongTien = 1500000, TrangThai = "Đang giao" },
-                    new LichSuMuaItem { MaDon = "00003", NgayDat = "09/07/2023", SanPhamDaMua = "Chậu Lan Trắng", TongTien = 1500000, TrangThai = "Hoàn thành" }
-                }
+                TongChiTieu = 4300000,
+                GhiChuDiaChi = "",
+                QuickNote = ""
             },
-            new KhachHangItem
-            {
-                MaKH = "0002",
-                HoTen = "Nguyễn Lan Anh",
-                SoDienThoai = "0987654321",
-                Hang = "VIP",
-                SoDon = 2,
-                TongChiTieu = 3000000,
-                GhiChuDiaChi = "Ghi chú / Địa chỉ mặc định",
-                QuickNote = "Hay đặt kèm thiệp viết tay",
-                LichSuMua = new List<LichSuMuaItem>
-                {
-                    new LichSuMuaItem { MaDon = "00004", NgayDat = "15/08/2023", SanPhamDaMua = "Bó Baby Trắng", TongTien = 1200000, TrangThai = "Hoàn thành" }
-                }
-            },
-            new KhachHangItem
-            {
-                MaKH = "0003",
-                HoTen = "Nguyễn Lan Anh",
-                SoDienThoai = "0987654321",
-                Hang = "VIP",
-                SoDon = 4,
-                TongChiTieu = 4000000,
-                GhiChuDiaChi = "Ghi chú / Địa chỉ mặc định",
-                QuickNote = "Ưu tiên gọi trước khi giao 15 phút",
-                LichSuMua = new List<LichSuMuaItem>()
-            },
+
             new KhachHangItem
             {
                 MaKH = "0004",
                 HoTen = "Trần Minh Thư",
                 SoDienThoai = "0912345678",
-                Hang = "Thường",
+                NgayTao = DateTime.Today.AddDays(-12),
                 SoDon = 2,
                 TongChiTieu = 3000000,
-                GhiChuDiaChi = "45 Nguyễn Trãi, Thanh Xuân, Hà Nội",
-                QuickNote = "Khách đặt hoa chúc mừng khai trương",
-                LichSuMua = new List<LichSuMuaItem>()
+                GhiChuDiaChi = "",
+                QuickNote = ""
             }
         };
 
+        // =========================================================
+        // 2. LẤY DANH SÁCH KHÁCH HÀNG
+        // =========================================================
+
         public List<KhachHangItem> LayTatCaKhachHang()
         {
-            // Sau này nối DB: SELECT ... FROM KhachHang
             return _danhSachKhach;
         }
 
-        public void ThemKhachHang(KhachHangItem khMoi)
+        // =========================================================
+        // 3. TÌM KHÁCH HÀNG
+        // =========================================================
+
+        public KhachHangItem? TimTheoSoDienThoai(string? soDienThoai)
         {
-            // Sau này nối DB: INSERT INTO KhachHang ...
-            _danhSachKhach.Add(khMoi);
+            string sdt = ChuanHoaSoDienThoai(soDienThoai);
+
+            if (string.IsNullOrWhiteSpace(sdt))
+                return null;
+
+            return _danhSachKhach.FirstOrDefault(
+                x => ChuanHoaSoDienThoai(x.SoDienThoai) == sdt);
         }
 
-        public void CapNhatKhachHang(KhachHangItem kh)
+        public KhachHangItem? TimTheoMa(string? maKH)
         {
-            // Sau này nối DB: UPDATE KhachHang SET Hang = ..., QuickNote = ... WHERE MaKH = ...
-            var target = _danhSachKhach.Find(x => x.MaKH == kh.MaKH);
-            if (target != null)
+            if (string.IsNullOrWhiteSpace(maKH))
+                return null;
+
+            return _danhSachKhach.FirstOrDefault(
+                x => x.MaKH.Equals(
+                    maKH.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        // =========================================================
+        // 4. TẠO MÃ KHÁCH HÀNG
+        // =========================================================
+
+        public string TaoMaKhachHangMoi()
+        {
+            int max = _danhSachKhach
+                .Select(x => int.TryParse(x.MaKH, out int ma) ? ma : 0)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            int next = max + 1;
+            string maMoi;
+
+            do
             {
-                target.Hang = kh.Hang;
-                target.QuickNote = kh.QuickNote;
-                target.GhiChuDiaChi = kh.GhiChuDiaChi;
+                maMoi = next.ToString("D4");
+                next++;
             }
+            while (TimTheoMa(maMoi) != null);
+
+            return maMoi;
+        }
+
+        // =========================================================
+        // 5. THÊM KHÁCH HÀNG
+        // =========================================================
+
+        public bool ThemKhachHang(KhachHangItem khachHang)
+        {
+            if (khachHang == null)
+                return false;
+
+            string ten = (khachHang.HoTen ?? "").Trim();
+            string sdt = ChuanHoaSoDienThoai(khachHang.SoDienThoai);
+
+            if (string.IsNullOrWhiteSpace(ten))
+                return false;
+
+            if (sdt.Length < 9 || sdt.Length > 11)
+                return false;
+
+            // Không cho phép trùng số điện thoại.
+            if (TimTheoSoDienThoai(sdt) != null)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(khachHang.MaKH))
+                khachHang.MaKH = TaoMaKhachHangMoi();
+
+            if (TimTheoMa(khachHang.MaKH) != null)
+                return false;
+
+            khachHang.HoTen = ten;
+            khachHang.SoDienThoai = sdt;
+
+            // Chỉ gán ngày hiện tại nếu chưa có ngày tạo.
+            if (khachHang.NgayTao == DateTime.MinValue)
+                khachHang.NgayTao = DateTime.Now;
+
+            khachHang.LichSuMua ??= new List<LichSuMuaItem>();
+
+            _danhSachKhach.Add(khachHang);
+
+            return true;
+        }
+
+        // =========================================================
+        // 6. CẬP NHẬT KHÁCH HÀNG
+        // =========================================================
+
+        public bool CapNhatKhachHang(KhachHangItem khachHang)
+        {
+            if (khachHang == null)
+                return false;
+
+            var khachCu = TimTheoMa(khachHang.MaKH);
+
+            if (khachCu == null)
+                return false;
+
+            string ten = (khachHang.HoTen ?? "").Trim();
+            string sdt = ChuanHoaSoDienThoai(khachHang.SoDienThoai);
+
+            if (string.IsNullOrWhiteSpace(ten))
+                return false;
+
+            if (sdt.Length < 9 || sdt.Length > 11)
+                return false;
+
+            bool trungSDT = _danhSachKhach.Any(x =>
+                !x.MaKH.Equals(
+                    khachHang.MaKH,
+                    StringComparison.OrdinalIgnoreCase) &&
+                ChuanHoaSoDienThoai(x.SoDienThoai) == sdt);
+
+            if (trungSDT)
+                return false;
+
+            khachCu.HoTen = ten;
+            khachCu.SoDienThoai = sdt;
+            khachCu.GhiChuDiaChi = khachHang.GhiChuDiaChi;
+            khachCu.QuickNote = khachHang.QuickNote;
+
+            // Không thay đổi NgayTao khi cập nhật thông tin khách hàng.
+            return true;
+        }
+
+        // =========================================================
+        // 7. CHUẨN HÓA SỐ ĐIỆN THOẠI
+        // =========================================================
+
+        public static string ChuanHoaSoDienThoai(string? soDienThoai)
+        {
+            if (string.IsNullOrWhiteSpace(soDienThoai))
+                return "";
+
+            return new string(
+                soDienThoai.Where(char.IsDigit).ToArray());
         }
     }
 }

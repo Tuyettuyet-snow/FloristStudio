@@ -1,62 +1,162 @@
-﻿using System.Collections.Generic;
+﻿#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using QuanLiCuaHangHoa.GUI.TaoDon;
 
 namespace QuanLiCuaHangHoa.DAL
 {
     public class DonHangDAL
     {
-        private readonly List<SanPhamHoaItem> _khoHoa = new List<SanPhamHoaItem>
+        private static readonly List<DonHangHienThiItem> _danhSachDon = new()
         {
-            new SanPhamHoaItem { MaSP = "SP01", TenHoa = "Mưa Thu", LoaiHoa = "Hoa lẻ", DonGia = 250000, TonKho = 15 },
-            new SanPhamHoaItem { MaSP = "SP02", TenHoa = "Hồng Đỏ", LoaiHoa = "Hoa bó", DonGia = 250000, TonKho = 12 },
-            new SanPhamHoaItem { MaSP = "SP03", TenHoa = "Cẩm Chướng", LoaiHoa = "Hoa bó", DonGia = 230000, TonKho = 18 },
-            new SanPhamHoaItem { MaSP = "SP04", TenHoa = "Hướng Dương", LoaiHoa = "Lẵng hoa", DonGia = 480000, TonKho = 8 },
-            new SanPhamHoaItem { MaSP = "SP05", TenHoa = "Lan Trắng", LoaiHoa = "Chậu hoa", DonGia = 950000, TonKho = 6 },
-            new SanPhamHoaItem { MaSP = "SP06", TenHoa = "Baby Pastel", LoaiHoa = "Hoa lẻ", DonGia = 180000, TonKho = 20 },
-            new SanPhamHoaItem { MaSP = "SP07", TenHoa = "Hộp Hồng Kem", LoaiHoa = "Hộp hoa", DonGia = 520000, TonKho = 9 },
-            new SanPhamHoaItem { MaSP = "SP08", TenHoa = "Kệ Khai Trương", LoaiHoa = "Kệ hoa", DonGia = 1450000, TonKho = 4 }
-        };
-
-        private readonly List<DonHangHienThiItem> _danhSachDon = new List<DonHangHienThiItem>
-        {
-            new DonHangHienThiItem { MaDon = "20001001", KhachHang = "Hoài Anh", DiaChi = "70.25 Nhin, khe, Vận Hoa", TrangThai = "Chờ xử lý", TongTien = 480000 },
-            new DonHangHienThiItem { MaDon = "20001002", KhachHang = "Khách lẻ", DiaChi = "70.36 Nhin, khe, Vận Hoa", TrangThai = "Đang giao", TongTien = 250000 }
+            new DonHangHienThiItem
+            {
+                MaDon = "20001001",
+                KhachHang = "Hoài Anh",
+                DiaChi = "Nhận tại quầy",
+                TrangThai = "Chờ xử lý",
+                TongTien = 480000,
+                NgayDat = DateTime.Now
+            },
+            new DonHangHienThiItem
+            {
+                MaDon = "20001002",
+                KhachHang = "Khách lẻ",
+                DiaChi = "Giao hàng",
+                TrangThai = "Đang giao",
+                TongTien = 250000,
+                NgayDat = DateTime.Now
+            }
         };
 
         public List<SanPhamHoaItem> LayDanhSachSanPham()
         {
-            // Sau này nối DB: SELECT ... FROM SanPham
-            return new List<SanPhamHoaItem>(_khoHoa);
+            return KhoDuLieuTam.SanPhams
+                .OrderBy(x => x.MaSP)
+                .Select(sp => new SanPhamHoaItem
+                {
+                    MaSP = $"SP{sp.MaSP:D2}",
+                    TenHoa = sp.TenSP,
+                    LoaiHoa = sp.TenDM,
+                    DonGia = sp.GiaBan,
+                    TonKho = sp.SoLuongTon,
+                    HinhAnh = sp.HinhAnh
+                })
+                .ToList();
         }
 
         public List<DonHangHienThiItem> LayDanhSachDonHang()
         {
-            // Sau này nối DB: SELECT ... FROM DonHang
-            return new List<DonHangHienThiItem>(_danhSachDon);
+            return _danhSachDon
+                .Select(SaoChepDonHang)
+                .OrderByDescending(x => x.MaDon)
+                .ToList();
         }
 
-        public void ThemDonHang(DonHangHienThiItem donMoi, List<ChiTietDonTam> chiTiet)
+        private static DonHangHienThiItem SaoChepDonHang(
+            DonHangHienThiItem don)
         {
-            // Sau này nối DB: INSERT DonHang, INSERT ChiTietDonHang, UPDATE TonKho
-            _danhSachDon.Insert(0, donMoi);
+            return new DonHangHienThiItem
+            {
+                MaDon = don.MaDon,
+                MaKH = don.MaKH,
+                KhachHang = don.KhachHang,
+                SoDienThoai = don.SoDienThoai,
+                NgayDat = don.NgayDat,
+                SanPhamDaMua = don.SanPhamDaMua,
+                DiaChi = don.DiaChi,
+                TrangThai = don.TrangThai,
+                TongTien = don.TongTien
+            };
+        }
+
+        public string TaoMaDonHangMoi()
+        {
+            int max = _danhSachDon
+                .Select(x =>
+                {
+                    string digits = new string(
+                        (x.MaDon ?? "").Where(char.IsDigit).ToArray());
+
+                    return int.TryParse(digits, out int number)
+                        ? number
+                        : 20001000;
+                })
+                .DefaultIfEmpty(20001000)
+                .Max();
+
+            return (max + 1).ToString();
+        }
+
+        public bool ThemDonHang(
+            DonHangHienThiItem donMoi,
+            List<ChiTietDonTam> chiTiet)
+        {
+            if (donMoi == null || chiTiet == null || chiTiet.Count == 0)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(donMoi.MaDon))
+                return false;
+
+            if (_danhSachDon.Any(x => x.MaDon == donMoi.MaDon))
+                return false;
+
+            // Kiểm tra toàn bộ sản phẩm trước khi trừ kho.
             foreach (var item in chiTiet)
             {
-                var sp = _khoHoa.Find(x => x.MaSP == item.SanPham.MaSP);
-                if (sp != null && sp.TonKho >= item.SoLuong)
-                {
-                    sp.TonKho -= item.SoLuong;
-                }
+                if (item?.SanPham == null || item.SoLuong <= 0)
+                    return false;
+
+                string maSPText = (item.SanPham.MaSP ?? "")
+                    .Replace("SP", "", StringComparison.OrdinalIgnoreCase);
+
+                if (!int.TryParse(maSPText, out int maSP))
+                    return false;
+
+                var sanPham = KhoDuLieuTam.SanPhams
+                    .FirstOrDefault(x => x.MaSP == maSP);
+
+                if (sanPham == null || sanPham.SoLuongTon < item.SoLuong)
+                    return false;
             }
+
+            // Chỉ trừ kho sau khi tất cả sản phẩm đều hợp lệ.
+            foreach (var item in chiTiet)
+            {
+                string maSPText = item.SanPham.MaSP
+                    .Replace("SP", "", StringComparison.OrdinalIgnoreCase);
+
+                int maSP = int.Parse(maSPText);
+
+                var sanPham = KhoDuLieuTam.SanPhams
+                    .First(x => x.MaSP == maSP);
+
+                sanPham.SoLuongTon -= item.SoLuong;
+            }
+
+            _danhSachDon.Insert(0, donMoi);
+            return true;
         }
 
-        public void CapNhatTrangThaiDon(string maDon, string trangThaiMoi)
+        public void CapNhatTrangThaiDon(
+            string maDon,
+            string trangThaiMoi)
         {
-            // Sau này nối DB: UPDATE DonHang SET TrangThai = @TrangThai WHERE MaDon = @MaDon
-            var don = _danhSachDon.Find(x => x.MaDon == maDon);
+            var don = _danhSachDon.FirstOrDefault(
+                x => x.MaDon == maDon);
+
             if (don != null)
-            {
                 don.TrangThai = trangThaiMoi;
-            }
+        }
+
+        public DonHangHienThiItem? TimDonTheoMa(string maDon)
+        {
+            var don = _danhSachDon.FirstOrDefault(
+                x => x.MaDon == maDon);
+
+            return don == null ? null : SaoChepDonHang(don);
         }
     }
 }

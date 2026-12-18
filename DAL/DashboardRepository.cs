@@ -1,4 +1,6 @@
 ﻿
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,32 +19,31 @@ namespace QuanLiCuaHangHoa.DAL
         string? ImagePath,
         int Qty,
         decimal Price,
-        decimal Cost);
+        decimal Cost
+    );
 
     public sealed class DashboardRepository
     {
-        public IReadOnlyList<SaleLine> GetSaleLines(DateTime from, DateTime to)
+        // =========================================================
+        // 1. LẤY DỮ LIỆU BÁN HÀNG
+        // =========================================================
+
+        public IReadOnlyList<SaleLine> GetSaleLines(
+            DateTime from,
+            DateTime to)
         {
             return Sample.Lines
                 .Where(x => x.Time >= from && x.Time < to)
                 .ToList();
         }
 
-        public IReadOnlyList<DateTime> GetNewCustomerDates(DateTime from, DateTime to)
-        {
-            return Sample.CustomerDates
-                .Where(x => x >= from && x < to)
-                .ToList();
-        }
+        // =========================================================
+        // 2. DỮ LIỆU MẪU
+        // =========================================================
 
-        /// <summary>
-        /// Kho dữ liệu mẫu dùng trong giai đoạn chưa kết nối Database.
-        /// Dữ liệu được tạo một lần khi ứng dụng chạy.
-        /// </summary>
         private static class Sample
         {
             public static readonly List<SaleLine> Lines = new();
-            public static readonly List<DateTime> CustomerDates = new();
 
             static Sample()
             {
@@ -59,7 +60,7 @@ namespace QuanLiCuaHangHoa.DAL
                 var random = new Random(7);
                 int orderId = 1;
 
-                // Tạo dữ liệu trong 71 ngày gần nhất.
+                // Tạo dữ liệu bán hàng trong 71 ngày gần nhất.
                 for (int day = 70; day >= 0; day--)
                 {
                     DateTime date = DateTime.Today.AddDays(-day);
@@ -92,19 +93,11 @@ namespace QuanLiCuaHangHoa.DAL
                                 product.Image,
                                 quantity,
                                 product.Price,
-                                cost));
+                                cost
+                            ));
                         }
 
                         orderId++;
-                    }
-
-                    // Mỗi ngày có từ 0 đến 2 khách hàng mới.
-                    int customerCount = random.Next(0, 3);
-
-                    for (int c = 0; c < customerCount; c++)
-                    {
-                        CustomerDates.Add(
-                            date.AddHours(random.Next(7, 23)));
                     }
                 }
             }
