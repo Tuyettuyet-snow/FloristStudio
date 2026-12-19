@@ -9,10 +9,6 @@ using QuanLiCuaHangHoa.DAL;
 
 namespace QuanLiCuaHangHoa.BLL
 {
-    // =============================================================
-    // 1. ENUM VÀ MODEL DASHBOARD
-    // =============================================================
-
     public enum StatPeriod
     {
         Day,
@@ -54,10 +50,7 @@ namespace QuanLiCuaHangHoa.BLL
         IReadOnlyList<TopProductItem> TopProducts
     );
 
-    // =============================================================
     // 2. DASHBOARD SERVICE
-    // =============================================================
-
     public sealed class DashboardService
     {
         public const int TopCount = 4;
@@ -87,9 +80,7 @@ namespace QuanLiCuaHangHoa.BLL
         // Lấy khách hàng thật từ tầng BLL.
         private readonly KhachHangBLL _khachHangBLL = new();
 
-        // =========================================================
         // 3. LẤY DỮ LIỆU DASHBOARD
-        // =========================================================
 
         public DashboardSnapshot GetDashboardSnapshot(
             StatPeriod period,
@@ -103,9 +94,7 @@ namespace QuanLiCuaHangHoa.BLL
             // Khoảng thời gian liền trước.
             var (prevFrom, _) = RangeOf(period, today, 1);
 
-            // -----------------------------------------------------
             // 3.1. LẤY DỮ LIỆU BÁN HÀNG
-            // -----------------------------------------------------
 
             var lines = _repository.GetSaleLines(prevFrom, to);
 
@@ -117,19 +106,12 @@ namespace QuanLiCuaHangHoa.BLL
                 .Where(x => x.Time >= prevFrom && x.Time < from)
                 .ToList();
 
-            // -----------------------------------------------------
             // 3.2. TÍNH DOANH THU, LỢI NHUẬN, ĐƠN HÀNG
-            // -----------------------------------------------------
 
             Totals current = Sum(currentLines);
             Totals previous = Sum(previousLines);
 
-            // -----------------------------------------------------
             // 3.3. LẤY NGÀY TẠO KHÁCH HÀNG
-            // -----------------------------------------------------
-
-            // Không dùng SoDon để tính khách hàng mới trên dashboard.
-            // Mỗi khách hàng được đếm theo NgayTao của chính họ.
 
             var customerDates = _khachHangBLL
                 .LayTatCaKhachHang()
@@ -147,9 +129,7 @@ namespace QuanLiCuaHangHoa.BLL
                 ngay => ngay >= prevFrom && ngay < from
             );
 
-            // -----------------------------------------------------
             // 3.4. TẠO CÁC KPI
-            // -----------------------------------------------------
 
             var kpis = new List<KpiItem>
             {
@@ -182,10 +162,8 @@ namespace QuanLiCuaHangHoa.BLL
                 )
             };
 
-            // -----------------------------------------------------
             // 3.5. TRẢ VỀ SNAPSHOT
-            // -----------------------------------------------------
-
+            
             return new DashboardSnapshot(
                 GetCurrentUserAvatarPath(),
                 kpis,
@@ -194,9 +172,7 @@ namespace QuanLiCuaHangHoa.BLL
             );
         }
 
-        // =========================================================
         // 4. LẤY AVATAR NGƯỜI DÙNG
-        // =========================================================
 
         private static string GetCurrentUserAvatarPath()
         {
@@ -206,9 +182,7 @@ namespace QuanLiCuaHangHoa.BLL
                 : UserSession.AvatarRelativePath;
         }
 
-        // =========================================================
         // 5. TẠO DỮ LIỆU BIỂU ĐỒ
-        // =========================================================
 
         private static List<ChartBarPoint> BuildChart(
             StatPeriod period,
@@ -289,9 +263,7 @@ namespace QuanLiCuaHangHoa.BLL
             }
         }
 
-        // =========================================================
         // 6. SẢN PHẨM BÁN CHẠY
-        // =========================================================
 
         private static List<TopProductItem> BuildTop(
             List<SaleLine> lines)
@@ -327,9 +299,7 @@ namespace QuanLiCuaHangHoa.BLL
                 .ToList();
         }
 
-        // =========================================================
         // 7. TÍNH TỔNG DOANH THU, LỢI NHUẬN, ĐƠN HÀNG
-        // =========================================================
 
         private readonly record struct Totals(
             decimal Revenue,
@@ -361,18 +331,14 @@ namespace QuanLiCuaHangHoa.BLL
             );
         }
 
-        // =========================================================
         // 8. ĐỊNH DẠNG TIỀN
-        // =========================================================
 
         private static string Money(decimal value)
         {
             return value.ToString("N0", Vi) + " đ";
         }
 
-        // =========================================================
         // 9. TẠO KPI VÀ TÍNH PHẦN TRĂM THAY ĐỔI
-        // =========================================================
 
         private static KpiItem Kpi(
             string title,
@@ -416,9 +382,7 @@ namespace QuanLiCuaHangHoa.BLL
             );
         }
 
-        // =========================================================
         // 10. XÁC ĐỊNH KHOẢNG THỜI GIAN
-        // =========================================================
 
         private static (DateTime From, DateTime To) RangeOf(
             StatPeriod period,
@@ -427,9 +391,8 @@ namespace QuanLiCuaHangHoa.BLL
         {
             switch (period)
             {
-                // -------------------------------------------------
+                
                 // HÔM NAY / NGÀY TRƯỚC
-                // -------------------------------------------------
 
                 case StatPeriod.Day:
                 {
@@ -441,9 +404,7 @@ namespace QuanLiCuaHangHoa.BLL
                     );
                 }
 
-                // -------------------------------------------------
                 // TUẦN NÀY / TUẦN TRƯỚC
-                // -------------------------------------------------
 
                 case StatPeriod.Week:
                 {
@@ -459,9 +420,7 @@ namespace QuanLiCuaHangHoa.BLL
                     );
                 }
 
-                // -------------------------------------------------
                 // THÁNG NÀY / THÁNG TRƯỚC
-                // -------------------------------------------------
 
                 case StatPeriod.Month:
                 default:
@@ -480,14 +439,8 @@ namespace QuanLiCuaHangHoa.BLL
             }
         }
 
-        // =========================================================
         // 11. XÁC ĐỊNH THỨ TRONG TUẦN
-        // =========================================================
-
-        // Thứ 2 = 0
-        // Thứ 3 = 1
-        // ...
-        // Chủ nhật = 6
+     
 
         private static int WeekIndex(DateTime time)
         {

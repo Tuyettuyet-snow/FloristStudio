@@ -7,10 +7,6 @@ using System.Linq;
 
 namespace QuanLiCuaHangHoa.DAL
 {
-    /// <summary>
-    /// Một dòng sản phẩm được bán trong một đơn hàng.
-    /// Dữ liệu mô phỏng từ DonHang và ChiTietDonHang.
-    /// </summary>
     public sealed record SaleLine(
         DateTime Time,
         int OrderId,
@@ -24,10 +20,7 @@ namespace QuanLiCuaHangHoa.DAL
 
     public sealed class DashboardRepository
     {
-        // =========================================================
-        // 1. LẤY DỮ LIỆU BÁN HÀNG
-        // =========================================================
-
+       
         public IReadOnlyList<SaleLine> GetSaleLines(
             DateTime from,
             DateTime to)
@@ -37,9 +30,6 @@ namespace QuanLiCuaHangHoa.DAL
                 .ToList();
         }
 
-        // =========================================================
-        // 2. DỮ LIỆU MẪU
-        // =========================================================
 
         private static class Sample
         {

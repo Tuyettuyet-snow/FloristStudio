@@ -196,9 +196,18 @@ namespace FloristStudio.SharedUI.Design
 
             BtnDangXuat.Click += (s, e) =>
             {
-                if (MessageBox.Show("Bạn có chắc muốn thoát / đăng xuất?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (FindForm() is FloristStudio.SharedUI.MainShellForm mainForm)
                 {
-                    Close();
+                    mainForm.RequestLogout();
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Không tìm thấy cửa sổ chính để đăng xuất.",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
                 }
             };
         }
